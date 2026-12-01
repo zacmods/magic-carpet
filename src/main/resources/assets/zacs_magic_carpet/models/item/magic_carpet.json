@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "zacs_magic_carpet:item/magic_carpet",
+    "layer1": "zacs_magic_carpet:item/magic_carpet_overlay"
+  }
+}

@@ -3,22 +3,22 @@ plugins {
 }
 
 // Stop with a clear message if part of the project didn't upload (a jar without these won't load).
-['src/main/resources/fabric.mod.json', 'src/main/resources/assets/magiccarpet/lang/en_us.json',
- 'src/client/java/com/magiccarpet/client/MagicCarpetClient.java'].each { required ->
+['src/main/resources/fabric.mod.json', 'src/main/resources/assets/zacs_magic_carpet/lang/en_us.json',
+ 'src/client/java/com/zacmods/magiccarpet/client/MagicCarpetClient.java'].each { required ->
 	if (!file(required).exists()) {
 		throw new GradleException("Missing ${required}. Upload the whole 'src' folder again (including src/main/resources and src/client).")
 	}
 }
 
 base {
-	archivesName = 'magic-carpet'
+	archivesName = 'zacs-magic-carpet'
 }
 
 loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"magiccarpet" {
+		"zacs_magic_carpet" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -51,6 +51,6 @@ java {
 
 jar {
 	from("LICENSE") {
-		rename { "${it}_magic-carpet" }
+		rename { "${it}_zacs-magic-carpet" }
 	}
 }
