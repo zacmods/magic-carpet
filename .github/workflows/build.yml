@@ -1,5 +1,5 @@
 # Builds the mod on GitHub's servers every time you upload changes (or when you press "Run workflow").
-# The finished .jar appears under the run's "Artifacts" section as "magic-carpet-jar".
+# The finished .jar appears under the run's "Artifacts" section as "zacs-magic-carpet-jar".
 name: build
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
       - name: upload the mod jar
         uses: actions/upload-artifact@v7
         with:
-          name: magic-carpet-jar
+          name: zacs-magic-carpet-jar
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar

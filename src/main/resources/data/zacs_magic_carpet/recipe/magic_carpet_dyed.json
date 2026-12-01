@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_dye",
+  "dye": "#minecraft:dyes",
+  "group": "dyed_magic_carpet",
+  "result": {
+    "id": "zacs_magic_carpet:magic_carpet"
+  },
+  "target": "zacs_magic_carpet:magic_carpet"
+}

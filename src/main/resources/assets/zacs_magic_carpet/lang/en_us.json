@@ -1,0 +1,16 @@
+{
+  "item.zacs_magic_carpet.magic_carpet": "Magic Carpet",
+  "entity.zacs_magic_carpet.magic_carpet": "Magic Carpet",
+  "key.category.zacs_magic_carpet.magic_carpet": "Magic Carpet",
+  "hud.zacs_magic_carpet.hold_shift": "Keep holding Shift to get off ",
+  "hud.zacs_magic_carpet.frayed": "Worn out! Repair with Phantom Membrane",
+  "message.zacs_magic_carpet.frayed": "Your carpet is worn out and sinking. Repair it with Phantom Membrane.",
+  "message.zacs_magic_carpet.caught": "Caught you!",
+  "message.zacs_magic_carpet.call.none": "No carpet of yours is nearby.",
+  "message.zacs_magic_carpet.call.no_loyalty": "Only a carpet with Loyalty comes when called.",
+  "message.zacs_magic_carpet.call.too_far": "Your carpet is too far away to hear you.",
+  "message.zacs_magic_carpet.call.coming": "Your carpet is on its way!",
+  "tooltip.zacs_magic_carpet.color": "Color: %s",
+  "tooltip.zacs_magic_carpet.color_mixed": "Color: Mixed (close to %s)",
+  "key.zacs_magic_carpet.call_carpet": "Call Carpet (needs Loyalty)"
+}

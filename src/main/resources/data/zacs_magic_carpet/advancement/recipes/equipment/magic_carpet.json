@@ -1,0 +1,62 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_phantom_membrane": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:phantom_membrane"
+          }
+        ]
+      }
+    },
+    "has_ghast_tear": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ghast_tear"
+          }
+        ]
+      }
+    },
+    "has_dried_ghast": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:dried_ghast"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_phantom_membrane",
+      "has_ghast_tear",
+      "has_dried_ghast"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "zacs_magic_carpet:white_magic_carpet",
+      "zacs_magic_carpet:orange_magic_carpet",
+      "zacs_magic_carpet:magenta_magic_carpet",
+      "zacs_magic_carpet:light_blue_magic_carpet",
+      "zacs_magic_carpet:yellow_magic_carpet",
+      "zacs_magic_carpet:lime_magic_carpet",
+      "zacs_magic_carpet:pink_magic_carpet",
+      "zacs_magic_carpet:gray_magic_carpet",
+      "zacs_magic_carpet:light_gray_magic_carpet",
+      "zacs_magic_carpet:cyan_magic_carpet",
+      "zacs_magic_carpet:purple_magic_carpet",
+      "zacs_magic_carpet:blue_magic_carpet",
+      "zacs_magic_carpet:brown_magic_carpet",
+      "zacs_magic_carpet:green_magic_carpet",
+      "zacs_magic_carpet:red_magic_carpet",
+      "zacs_magic_carpet:black_magic_carpet"
+    ]
+  }
+}
