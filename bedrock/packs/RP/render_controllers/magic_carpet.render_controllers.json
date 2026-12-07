@@ -1,0 +1,60 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.zacs_magic_carpet.magic_carpet": {
+      "arrays": {
+        "textures": {
+          "Array.skins": [
+            "Texture.white",
+            "Texture.orange",
+            "Texture.magenta",
+            "Texture.light_blue",
+            "Texture.yellow",
+            "Texture.lime",
+            "Texture.pink",
+            "Texture.gray",
+            "Texture.light_gray",
+            "Texture.cyan",
+            "Texture.purple",
+            "Texture.blue",
+            "Texture.brown",
+            "Texture.green",
+            "Texture.red",
+            "Texture.black",
+            "Texture.white_faded",
+            "Texture.orange_faded",
+            "Texture.magenta_faded",
+            "Texture.light_blue_faded",
+            "Texture.yellow_faded",
+            "Texture.lime_faded",
+            "Texture.pink_faded",
+            "Texture.gray_faded",
+            "Texture.light_gray_faded",
+            "Texture.cyan_faded",
+            "Texture.purple_faded",
+            "Texture.blue_faded",
+            "Texture.brown_faded",
+            "Texture.green_faded",
+            "Texture.red_faded",
+            "Texture.black_faded"
+          ]
+        },
+        "materials": {
+          "Array.mats": [
+            "Material.default",
+            "Material.fade"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Array.mats[variable.faded]"
+        }
+      ],
+      "textures": [
+        "Array.skins[math.clamp(query.property('zacs_magic_carpet:color'), 0, 15) + variable.faded * 16]"
+      ]
+    }
+  }
+}

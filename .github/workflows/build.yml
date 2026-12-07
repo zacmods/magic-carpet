@@ -30,3 +30,12 @@ jobs:
           path: |
             build/libs/*.jar
             !build/libs/*-sources.jar
+      - name: test bedrock add-on
+        run: node bedrock/tests/test.mjs
+      - name: build bedrock add-on
+        run: python3 bedrock/build_packs.py build/bedrock
+      - name: capture bedrock add-on
+        uses: actions/upload-artifact@v7
+        with:
+          name: zacs-magic-carpet-mcaddon
+          path: build/bedrock/Zacs-Magic-Carpet.mcaddon

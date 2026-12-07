@@ -1,0 +1,106 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.zacs_magic_carpet.wave": {
+      "loop": true,
+      "bones": {
+        "segment_0": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 0.0) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 0.0) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_1": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 45.84) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 45.84) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_2": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 91.68) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 91.68) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_3": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 137.52) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 137.52) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_4": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 183.36) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 183.36) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_5": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 229.2) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 229.2) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_6": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 275.04) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 275.04) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        },
+        "segment_7": {
+          "position": [
+            0,
+            "-math.sin(variable.phase - 320.88) * variable.amp",
+            0
+          ],
+          "rotation": [
+            "math.cos(variable.phase - 320.88) * variable.amp * 6.9",
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

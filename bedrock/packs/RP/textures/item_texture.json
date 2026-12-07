@@ -1,0 +1,57 @@
+{
+  "resource_pack_name": "zacs_magic_carpet",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "magic_carpet_white": {
+      "textures": "textures/items/magic_carpet_white"
+    },
+    "magic_carpet_orange": {
+      "textures": "textures/items/magic_carpet_orange"
+    },
+    "magic_carpet_magenta": {
+      "textures": "textures/items/magic_carpet_magenta"
+    },
+    "magic_carpet_light_blue": {
+      "textures": "textures/items/magic_carpet_light_blue"
+    },
+    "magic_carpet_yellow": {
+      "textures": "textures/items/magic_carpet_yellow"
+    },
+    "magic_carpet_lime": {
+      "textures": "textures/items/magic_carpet_lime"
+    },
+    "magic_carpet_pink": {
+      "textures": "textures/items/magic_carpet_pink"
+    },
+    "magic_carpet_gray": {
+      "textures": "textures/items/magic_carpet_gray"
+    },
+    "magic_carpet_light_gray": {
+      "textures": "textures/items/magic_carpet_light_gray"
+    },
+    "magic_carpet_cyan": {
+      "textures": "textures/items/magic_carpet_cyan"
+    },
+    "magic_carpet_purple": {
+      "textures": "textures/items/magic_carpet_purple"
+    },
+    "magic_carpet_blue": {
+      "textures": "textures/items/magic_carpet_blue"
+    },
+    "magic_carpet_brown": {
+      "textures": "textures/items/magic_carpet_brown"
+    },
+    "magic_carpet_green": {
+      "textures": "textures/items/magic_carpet_green"
+    },
+    "magic_carpet_red": {
+      "textures": "textures/items/magic_carpet_red"
+    },
+    "magic_carpet_black": {
+      "textures": "textures/items/magic_carpet_black"
+    },
+    "carpet_whistle": {
+      "textures": "textures/items/carpet_whistle"
+    }
+  }
+}

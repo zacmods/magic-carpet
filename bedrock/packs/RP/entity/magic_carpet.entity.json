@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "zacs_magic_carpet:magic_carpet",
+      "materials": {
+        "default": "entity_alphatest",
+        "fade": "entity_alphablend"
+      },
+      "textures": {
+        "white": "textures/entity/magic_carpet/white",
+        "white_faded": "textures/entity/magic_carpet/white_faded",
+        "orange": "textures/entity/magic_carpet/orange",
+        "orange_faded": "textures/entity/magic_carpet/orange_faded",
+        "magenta": "textures/entity/magic_carpet/magenta",
+        "magenta_faded": "textures/entity/magic_carpet/magenta_faded",
+        "light_blue": "textures/entity/magic_carpet/light_blue",
+        "light_blue_faded": "textures/entity/magic_carpet/light_blue_faded",
+        "yellow": "textures/entity/magic_carpet/yellow",
+        "yellow_faded": "textures/entity/magic_carpet/yellow_faded",
+        "lime": "textures/entity/magic_carpet/lime",
+        "lime_faded": "textures/entity/magic_carpet/lime_faded",
+        "pink": "textures/entity/magic_carpet/pink",
+        "pink_faded": "textures/entity/magic_carpet/pink_faded",
+        "gray": "textures/entity/magic_carpet/gray",
+        "gray_faded": "textures/entity/magic_carpet/gray_faded",
+        "light_gray": "textures/entity/magic_carpet/light_gray",
+        "light_gray_faded": "textures/entity/magic_carpet/light_gray_faded",
+        "cyan": "textures/entity/magic_carpet/cyan",
+        "cyan_faded": "textures/entity/magic_carpet/cyan_faded",
+        "purple": "textures/entity/magic_carpet/purple",
+        "purple_faded": "textures/entity/magic_carpet/purple_faded",
+        "blue": "textures/entity/magic_carpet/blue",
+        "blue_faded": "textures/entity/magic_carpet/blue_faded",
+        "brown": "textures/entity/magic_carpet/brown",
+        "brown_faded": "textures/entity/magic_carpet/brown_faded",
+        "green": "textures/entity/magic_carpet/green",
+        "green_faded": "textures/entity/magic_carpet/green_faded",
+        "red": "textures/entity/magic_carpet/red",
+        "red_faded": "textures/entity/magic_carpet/red_faded",
+        "black": "textures/entity/magic_carpet/black",
+        "black_faded": "textures/entity/magic_carpet/black_faded"
+      },
+      "geometry": {
+        "default": "geometry.zacs_magic_carpet.magic_carpet"
+      },
+      "render_controllers": [
+        "controller.render.zacs_magic_carpet.magic_carpet"
+      ],
+      "animations": {
+        "wave": "animation.zacs_magic_carpet.wave"
+      },
+      "scripts": {
+        "pre_animation": [
+          "variable.sf = math.clamp(query.property('zacs_magic_carpet:speed') / 1.5, 0, 1);",
+          "variable.amp = 0.35 + variable.sf * 0.9;",
+          "variable.phase = math.mod(variable.phase + query.delta_time * 20 * (0.12 + variable.sf * 0.45) * 57.2958, 360);",
+          "variable.faded = (query.has_rider && query.distance_from_camera < 2.0 && query.camera_rotation(0) > 35) ? 1 : 0;"
+        ],
+        "animate": [
+          "wave"
+        ]
+      }
+    }
+  }
+}

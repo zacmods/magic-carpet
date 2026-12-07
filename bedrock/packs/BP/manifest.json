@@ -1,0 +1,60 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Zac's Magic Carpet",
+    "description": "A craftable flying carpet with elytra speed. Durability, Loyalty and stacking Protections. By ZacMods.",
+    "uuid": "9533d14f-7973-59d2-9bf0-6c3b6dafe384",
+    "version": [
+      1,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      60
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "887df070-455a-5be8-943f-02c783bb355c",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "d41e8d90-a4fe-57c1-9bca-71d096ea947c",
+      "version": [
+        1,
+        1,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.11.0"
+    },
+    {
+      "uuid": "4f4fcdd5-0590-5cf4-ac1a-66e0198eec78",
+      "version": [
+        1,
+        1,
+        0
+      ]
+    }
+  ],
+  "metadata": {
+    "authors": [
+      "ZacMods"
+    ],
+    "license": "MIT"
+  }
+}
