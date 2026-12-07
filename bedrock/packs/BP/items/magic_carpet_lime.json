@@ -1,0 +1,54 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "zacs_magic_carpet:magic_carpet_lime",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "magic_carpet_lime"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.zacs_magic_carpet.magic_carpet_lime.name"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:durability": {
+        "max_durability": 1250,
+        "damage_chance": {
+          "min": 0,
+          "max": 0
+        }
+      },
+      "minecraft:enchantable": {
+        "slot": "flintsteel",
+        "value": 10
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:phantom_membrane"
+            ],
+            "repair_amount": "query.max_durability * 0.25"
+          },
+          {
+            "items": [
+              "zacs_magic_carpet:magic_carpet_lime"
+            ],
+            "repair_amount": "context.other->query.remaining_durability + 0.12 * query.max_durability"
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "zacs_magic_carpet:magic_carpet"
+        ]
+      }
+    }
+  }
+}

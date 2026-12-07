@@ -1,0 +1,47 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "zacs_magic_carpet:magic_carpet_white"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "MCM",
+      "TGT",
+      "MSM"
+    ],
+    "key": {
+      "M": {
+        "item": "minecraft:phantom_membrane"
+      },
+      "C": {
+        "item": "minecraft:white_carpet"
+      },
+      "T": {
+        "item": "minecraft:ghast_tear"
+      },
+      "G": {
+        "item": "minecraft:dried_ghast"
+      },
+      "S": {
+        "item": "minecraft:string"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:phantom_membrane"
+      },
+      {
+        "item": "minecraft:dried_ghast"
+      },
+      {
+        "item": "minecraft:ghast_tear"
+      }
+    ],
+    "result": {
+      "item": "zacs_magic_carpet:magic_carpet_white"
+    }
+  }
+}

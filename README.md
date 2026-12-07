@@ -67,6 +67,22 @@ The recipe shows up in the recipe book as soon as you pick up a Phantom Membrane
 
 The carpet you use sets the color (any of the 16). You can re-dye it later by crafting it with dye, like leather armor.
 
+## Bedrock Edition
+
+The `bedrock/` folder holds the Bedrock add-on (`Zacs-Magic-Carpet.mcaddon`, Bedrock 26.60+, no experiments). GitHub tests and builds it on every push: download **zacs-magic-carpet-mcaddon** from the run's *Artifacts*. To build it yourself: `python3 bedrock/build_packs.py build/bedrock`. Store text: `bedrock/CURSEFORGE.md`.
+
+| Path | What it is |
+|---|---|
+| `bedrock/packs/BP`, `bedrock/packs/RP` | The behavior and resource packs (edit these directly) |
+| `bedrock/packs/BP/scripts/physics.js` | The flight model, ported from `CarpetPhysics.java` |
+| `bedrock/packs/BP/scripts/main.js` | Riding, durability, enchantments, Loyalty, the whistle, re-dyeing, commands |
+| `bedrock/build_packs.py` | Checks the JSON files and zips both packs into the .mcaddon |
+| `bedrock/tests/` | 7 checks: the flight model against the Java class tick by tick (needs a JDK), pack consistency, and the script against a mock of the game |
+
+If you change the flight in `CarpetPhysics.java`, change `physics.js` the same way (the test will tell you if they drift apart). Bedrock deliberately turns faster (40/12 degrees a tick, turn loss 1.3) so the carpet keeps up with the camera.
+
+Differences from Java: going down is done by looking down; the **Carpet Whistle** (three iron nuggets in a row) or `/zacs_magic_carpet:callcarpet` replaces the V key; Sneak parks the carpet at once; Loyalty and the Protections go on by using the book on the placed carpet; and each color is its own item, re-dyed by using a dye on the placed carpet.
+
 ## Building the .jar (GitHub, free)
 
 1. Create a new repository on GitHub (e.g. `zacs-magic-carpet`).

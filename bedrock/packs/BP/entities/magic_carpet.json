@@ -1,0 +1,145 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "zacs_magic_carpet:magic_carpet",
+      "is_spawnable": false,
+      "is_summonable": true,
+      "properties": {
+        "zacs_magic_carpet:color": {
+          "type": "int",
+          "range": [
+            0,
+            15
+          ],
+          "default": 14,
+          "client_sync": true
+        },
+        "zacs_magic_carpet:speed": {
+          "type": "float",
+          "range": [
+            0.0,
+            2.0
+          ],
+          "default": 0.0,
+          "client_sync": true
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "magic_carpet",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 1.75,
+        "height": 0.1875
+      },
+      "minecraft:physics": {
+        "has_gravity": false,
+        "has_collision": true
+      },
+      "minecraft:is_collidable": {},
+      "minecraft:pushable": {
+        "is_pushable": false,
+        "is_pushable_by_piston": true
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1.0
+      },
+      "minecraft:health": {
+        "value": 2000,
+        "max": 2000
+      },
+      "minecraft:breathable": {
+        "breathes_air": true,
+        "breathes_water": true,
+        "generates_bubbles": false
+      },
+      "minecraft:persistent": {},
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "fall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "suffocation",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "drowning",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "fly_into_wall",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "contact",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "freezing",
+            "deals_damage": "no"
+          },
+          {
+            "cause": "starve",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:hurt_on_condition": {
+        "damage_conditions": [
+          {
+            "cause": "lava",
+            "damage_per_tick": 4,
+            "filters": {
+              "test": "in_lava",
+              "subject": "self"
+            }
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 2,
+        "family_types": [
+          "player"
+        ],
+        "interact_text": "action.interact.ride.boat",
+        "pull_in_entities": false,
+        "crouching_skip_interact": false,
+        "dismount_mode": "on_top_center",
+        "seats": [
+          {
+            "min_rider_count": 0,
+            "max_rider_count": 2,
+            "position": [
+              0.0,
+              0.0,
+              0.25
+            ]
+          },
+          {
+            "min_rider_count": 2,
+            "max_rider_count": 2,
+            "position": [
+              0.0,
+              0.0,
+              -0.65
+            ]
+          }
+        ]
+      },
+      "minecraft:conditional_bandwidth_optimization": {
+        "default_values": {
+          "max_optimized_distance": 0.0,
+          "max_dropped_ticks": 0,
+          "use_motion_prediction_hints": true
+        }
+      }
+    }
+  }
+}
