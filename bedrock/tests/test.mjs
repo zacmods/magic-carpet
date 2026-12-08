@@ -236,4 +236,16 @@ await test("the script loads, registers /callcarpet and /getoff, the whistle whi
   }
 });
 
+await test("the carpet model maps its texture like the Java model (box UV per strip), so the gold trim shows", () => {
+  const url = new URL("../packs/RP/models/entity/magic_carpet.geo.json", import.meta.url);
+  const geo = JSON.parse(readFileSync(url, "utf8"))["minecraft:geometry"][0];
+  const strips = geo.bones.filter((b) => b.name.startsWith("segment_"));
+  assert.equal(strips.length, 8);
+  for (const b of strips) {
+    const i = Number(b.name.split("_")[1]);
+    assert.deepEqual(b.cubes[0].uv, [0, i * 5], `${b.name}: Java texOffs(0, i * (SEGMENT_LENGTH + 1))`);
+    for (const c of b.cubes) assert.ok(Array.isArray(c.uv), `${b.name}: box UV only`);
+  }
+});
+
 console.log(`\n${passed} checks done`);
