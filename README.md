@@ -78,3 +78,16 @@ The carpet you use sets the color (any of the 16). You can re-dye it later by cr
 Fabric API is required. Anyone joining your world (including through e4mc) needs the mod too.
 
 On a dedicated server, set `allow-flight=true` in `server.properties` so players standing on a parked carpet don't get kicked for "flying".
+
+## Minecraft versions
+
+Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
+
+| Minecraft | Branch | Jar name ends in |
+|---|---|---|
+| 26.4 | `main` | `+26.4.jar` |
+| 26.3 | `26.3` | `+26.3.jar` |
+
+To build the 26.3 version, run the build on the `26.3` branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+
+When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge/Modrinth.
