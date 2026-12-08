@@ -25,7 +25,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 
 import com.zacmods.magiccarpet.MagicCarpet;
@@ -43,7 +44,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ModelLayerRegistry.registerModelLayer(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
-		EntityRendererRegistry.register(MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
+		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
 
 		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
 		// New name so the new default (V) applies even if C was already saved in your controls.
