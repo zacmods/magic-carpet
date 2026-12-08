@@ -460,7 +460,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 	}
 
 	@Override
-	protected void checkFallDamage(double ya, boolean onGround, BlockState onState, BlockPos pos) {
+	protected void checkFallDamage(boolean onGround, BlockState onState, BlockPos pos) {
 		this.resetFallDistance();
 	}
 
