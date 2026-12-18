@@ -137,10 +137,10 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 		if (state.segmentAlpha == null) {
 			state.onlySegment = -1;
 			collector.order(0).submitModel(this.model, state, poseStack, RenderTypes.entityCutout(BASE_TEXTURE),
-					state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
+					state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
 			liftTrim(poseStack);
 			collector.order(1).submitModel(this.model, state, poseStack, RenderTypes.entityCutout(TRIM_TEXTURE),
-					state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor);
+					state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
 			poseStack.popPose();
 		} else {
 			submitStripByStrip(state, poseStack, collector, color);
@@ -168,18 +168,18 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 			float alpha = state.segmentAlpha[i];
 			if (alpha >= 0.99F) {
 				collector.order(0).submitModel(this.model, strip, poseStack, RenderTypes.entityCutout(BASE_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
+						state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
 				liftTrim(poseStack);
 				collector.order(1).submitModel(this.model, strip, poseStack, RenderTypes.entityCutout(TRIM_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor);
+						state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
 				poseStack.popPose();
 			} else {
 				int alphaBits = Math.round(alpha * 255.0F) << 24;
 				collector.order(0).submitModel(this.model, strip, poseStack, RenderTypes.entityTranslucent(BASE_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | (color & 0xFFFFFF), null, state.outlineColor);
+						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | (color & 0xFFFFFF), null, state.outlineColor, null);
 				liftTrim(poseStack);
 				collector.order(1).submitModel(this.model, strip, poseStack, RenderTypes.entityTranslucent(TRIM_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | 0xFFFFFF, null, state.outlineColor);
+						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | 0xFFFFFF, null, state.outlineColor, null);
 				poseStack.popPose();
 			}
 		}
