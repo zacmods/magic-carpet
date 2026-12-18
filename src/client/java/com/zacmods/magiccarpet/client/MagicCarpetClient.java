@@ -97,7 +97,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 			return;
 		}
 
-		boolean typing = client.gui.screen() != null;
+		boolean typing = client.screen != null;
 		Options o = client.options;
 		carpet.setPilotInput(
 				!typing && o.keyUp.isDown(),
