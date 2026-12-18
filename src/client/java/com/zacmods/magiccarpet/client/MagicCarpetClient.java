@@ -1,7 +1,5 @@
 package com.zacmods.magiccarpet.client;
 
-import org.lwjgl.sdl.SDLScancode;
-
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
@@ -48,7 +46,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_V, category));
+				InputConstants.Type.KEYSYM, InputConstants.KEY_V, category));
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
@@ -114,8 +112,8 @@ public class MagicCarpetClient implements ClientModInitializer {
 	/** Sprint may be set to "Toggle"; descending should still only happen while the key is physically held. */
 	private static boolean isHeld(KeyMapping mapping) {
 		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(mapping);
-		if (key.getType() == InputConstants.Type.KEYBOARD) {
-			return InputConstants.isKeyDown(key.getValue());
+		if (key.getType() == InputConstants.Type.KEYSYM) {
+			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
 		}
 
 		return mapping.isDown();

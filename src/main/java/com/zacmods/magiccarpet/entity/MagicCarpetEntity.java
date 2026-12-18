@@ -28,7 +28,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
-import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
@@ -308,9 +307,12 @@ public class MagicCarpetEntity extends VehicleEntity {
 	// Riding
 	// ------------------------------------------------------------------
 
+	// Before 26.3, InterpolationHandler is a concrete class that each entity owns (as boats do).
+	private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
+
 	@Override
-	protected InterpolationHandler createInterpolationHandler() {
-		return LinearInterpolationHandler.create(this, 3);
+	public InterpolationHandler getInterpolation() {
+		return this.interpolation;
 	}
 
 	@Override
