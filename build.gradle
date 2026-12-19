@@ -1,9 +1,10 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'java-library'
+	id 'net.neoforged.moddev' version '2.0.150'
 }
 
 // Stop with a clear message if part of the project didn't upload (a jar without these won't load).
-['src/main/resources/fabric.mod.json', 'src/main/resources/assets/zacs_magic_carpet/lang/en_us.json',
+['src/main/resources/META-INF/neoforge.mods.toml', 'src/main/resources/assets/zacs_magic_carpet/lang/en_us.json',
  'src/client/java/com/zacmods/magiccarpet/client/MagicCarpetClient.java'].each { required ->
 	if (!file(required).exists()) {
 		throw new GradleException("Missing ${required}. Upload the whole 'src' folder again (including src/main/resources and src/client).")
@@ -11,46 +12,84 @@ plugins {
 }
 
 base {
-	archivesName = 'zacs-magic-carpet'
+	archivesName = 'zacs-magic-carpet-neoforge'
 }
 
-loom {
-	splitEnvironmentSourceSets()
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+sourceSets {
+	main {
+		// Same folders as the Fabric version, so changes are easy to carry over.
+		java.srcDir 'src/client/java'
+	}
+	// A test-only helper mod that plays through the carpet's features automatically. Never goes in the jar.
+	selftest
+}
+
+neoForge {
+	version = project.neo_version
+	addModdingDependenciesTo(sourceSets.selftest)
 
 	mods {
-		"zacs_magic_carpet" {
+		zacs_magic_carpet {
 			sourceSet sourceSets.main
-			sourceSet sourceSets.client
+		}
+		zacs_magic_carpet_selftest {
+			sourceSet sourceSets.selftest
+		}
+	}
+
+	runs {
+		client {
+			client()
+			loadedMods = [mods.zacs_magic_carpet]
+		}
+		server {
+			server()
+			programArgument '--nogui'
+			loadedMods = [mods.zacs_magic_carpet]
+		}
+		selftestServer {
+			server()
+			programArgument '--nogui'
+		}
+		selftestClient {
+			client()
+			programArguments.addAll '--quickPlaySingleplayer', 'selftest'
 		}
 	}
 }
 
 dependencies {
-	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	selftestImplementation sourceSets.main.output
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def replacements = [
+		version                : project.version,
+		minecraft_version_range: project.minecraft_version_range,
+		neo_version_range      : project.neo_version_range
+	]
+	inputs.properties replacements
 
-	filesMatching("fabric.mod.json") {
-		expand "version": version
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand replacements
+	}
+
+	// NeoForge's mod list looks for the logo in the root of the jar.
+	from('src/main/resources/assets/zacs_magic_carpet/icon.png') {
+		rename { 'zacs_magic_carpet.png' }
 	}
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
-}
-
-java {
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
+	options.encoding = 'UTF-8'
 }
 
 jar {
-	from("LICENSE") {
+	from('LICENSE') {
 		rename { "${it}_zacs-magic-carpet" }
 	}
 }

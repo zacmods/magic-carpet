@@ -287,19 +287,19 @@ public class MagicCarpetEntity extends VehicleEntity {
 
 	@Override
 	protected Item getDropItem() {
-		return MagicCarpet.MAGIC_CARPET_ITEM;
+		return MagicCarpet.MAGIC_CARPET_ITEM.get();
 	}
 
 	@Override
 	public ItemStack getPickResult() {
 		ItemStack stack = getCarpetStack();
-		return stack.isEmpty() ? new ItemStack(MagicCarpet.MAGIC_CARPET_ITEM) : stack.copy();
+		return stack.isEmpty() ? new ItemStack(MagicCarpet.MAGIC_CARPET_ITEM.get()) : stack.copy();
 	}
 
 	/** Breaking the carpet drops the exact item back, with its color, durability and enchantments. */
 	@Override
 	protected void destroy(ServerLevel level, DamageSource source) {
-		ItemStack drop = getCarpetStack().isEmpty() ? new ItemStack(MagicCarpet.MAGIC_CARPET_ITEM) : getCarpetStack().copy();
+		ItemStack drop = getCarpetStack().isEmpty() ? new ItemStack(MagicCarpet.MAGIC_CARPET_ITEM.get()) : getCarpetStack().copy();
 		this.discard();
 		this.spawnAtLocation(level, drop);
 	}
