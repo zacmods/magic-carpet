@@ -6,9 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -23,17 +21,22 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.DyedItemColor;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.zacmods.magiccarpet.entity.MagicCarpetEntity;
 import com.zacmods.magiccarpet.item.MagicCarpetItem;
 import com.zacmods.magiccarpet.net.CallCarpetPayload;
 import com.zacmods.magiccarpet.net.CarpetCrashPayload;
 
-public class MagicCarpet implements ModInitializer {
+@Mod(MagicCarpet.MOD_ID)
+public class MagicCarpet {
 	public static final String MOD_ID = "zacs_magic_carpet";
 	public static final Logger LOGGER = LoggerFactory.getLogger("Magic Carpet");
 
@@ -78,50 +81,66 @@ public class MagicCarpet implements ModInitializer {
 		return false;
 	}
 
+	private static final DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, MOD_ID);
+	private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
+
 	public static final ResourceKey<EntityType<?>> CARPET_ENTITY_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("magic_carpet"));
-	public static final EntityType<MagicCarpetEntity> MAGIC_CARPET_ENTITY = EntityType.Builder
-			.<MagicCarpetEntity>of(MagicCarpetEntity::new, MobCategory.MISC)
-			.sized(MagicCarpetEntity.WIDTH, MagicCarpetEntity.HEIGHT)
-			.clientTrackingRange(10)
-			.build(CARPET_ENTITY_KEY);
+	public static final DeferredHolder<EntityType<?>, EntityType<MagicCarpetEntity>> MAGIC_CARPET_ENTITY =
+			ENTITY_TYPES.register("magic_carpet", () -> EntityType.Builder
+					.<MagicCarpetEntity>of(MagicCarpetEntity::new, MobCategory.MISC)
+					.sized(MagicCarpetEntity.WIDTH, MagicCarpetEntity.HEIGHT)
+					.clientTrackingRange(10)
+					.build(CARPET_ENTITY_KEY));
 
 	public static final ResourceKey<Item> CARPET_ITEM_KEY = ResourceKey.create(Registries.ITEM, id("magic_carpet"));
-	public static final Item MAGIC_CARPET_ITEM = new MagicCarpetItem(new Item.Properties()
-			.setId(CARPET_ITEM_KEY)
-			.stacksTo(1)
-			.durability(DURABILITY)
-			.repairable(Items.PHANTOM_MEMBRANE)
-			.enchantable(15)
-			.rarity(Rarity.UNCOMMON));
+	public static final DeferredItem<MagicCarpetItem> MAGIC_CARPET_ITEM =
+			ITEMS.register("magic_carpet", () -> new MagicCarpetItem(new Item.Properties()
+					.setId(CARPET_ITEM_KEY)
+					.stacksTo(1)
+					.durability(DURABILITY)
+					.repairable(Items.PHANTOM_MEMBRANE)
+					.enchantable(15)
+					.rarity(Rarity.UNCOMMON)));
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	@Override
-	public void onInitialize() {
-		Registry.register(BuiltInRegistries.ENTITY_TYPE, CARPET_ENTITY_KEY, MAGIC_CARPET_ENTITY);
-		Registry.register(BuiltInRegistries.ITEM, CARPET_ITEM_KEY, MAGIC_CARPET_ITEM);
+	public MagicCarpet(IEventBus modBus) {
+		ENTITY_TYPES.register(modBus);
+		ITEMS.register(modBus);
+		modBus.addListener(MagicCarpet::addToCreativeTab);
+		modBus.addListener(MagicCarpet::registerPayloads);
 
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
-			for (int color : COLORS) {
-				ItemStack stack = new ItemStack(MAGIC_CARPET_ITEM);
-				stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
-				output.accept(stack);
+		LOGGER.info("Magic Carpet ready");
+	}
+
+	private static void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
+		if (!event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+			return;
+		}
+
+		for (int color : COLORS) {
+			ItemStack stack = new ItemStack(MAGIC_CARPET_ITEM.get());
+			stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
+			event.accept(stack);
+		}
+	}
+
+	private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+		PayloadRegistrar registrar = event.registrar("1");
+
+		registrar.playToServer(CallCarpetPayload.TYPE, CallCarpetPayload.CODEC, (payload, context) -> {
+			if (context.player() instanceof ServerPlayer player) {
+				callCarpet(player);
 			}
 		});
 
-		PayloadTypeRegistry.serverboundPlay().register(CallCarpetPayload.TYPE, CallCarpetPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(CallCarpetPayload.TYPE, (payload, context) -> callCarpet(context.player()));
-
-		PayloadTypeRegistry.serverboundPlay().register(CarpetCrashPayload.TYPE, CarpetCrashPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(CarpetCrashPayload.TYPE, (payload, context) -> {
+		registrar.playToServer(CarpetCrashPayload.TYPE, CarpetCrashPayload.CODEC, (payload, context) -> {
 			if (context.player().getVehicle() instanceof MagicCarpetEntity carpet) {
 				carpet.onPilotCrash(context.player(), payload.speed());
 			}
 		});
-
-		LOGGER.info("Magic Carpet ready");
 	}
 
 	/** The C key: bring the nearest parked carpet with Loyalty back to its owner. */

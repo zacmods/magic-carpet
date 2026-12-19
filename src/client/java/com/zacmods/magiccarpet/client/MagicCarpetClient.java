@@ -8,63 +8,82 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import java.util.List;
 
 import net.minecraft.network.chat.contents.TranslatableContents;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.DyedItemColor;
 
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.renderer.entity.EntityRenderers;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
 import com.zacmods.magiccarpet.MagicCarpet;
 import com.zacmods.magiccarpet.entity.MagicCarpetEntity;
 import com.zacmods.magiccarpet.net.CallCarpetPayload;
 import com.zacmods.magiccarpet.net.CarpetCrashPayload;
 
-public class MagicCarpetClient implements ClientModInitializer {
+@Mod(value = MagicCarpet.MOD_ID, dist = Dist.CLIENT)
+public class MagicCarpetClient {
 	private static final int SPEED_BARS = 20;
 
 	private static KeyMapping callKey;
 	private static MagicCarpetEntity soundCarpet;
 	private static int shiftHeldTicks;
 
-	@Override
-	public void onInitializeClient() {
-		ModelLayerRegistry.registerModelLayer(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
-		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
-
-		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
-		// New name so the new default (V) applies even if C was already saved in your controls.
-		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_V, category));
+	public MagicCarpetClient(IEventBus modBus) {
+		modBus.addListener(MagicCarpetClient::registerLayers);
+		modBus.addListener(MagicCarpetClient::registerRenderer);
+		modBus.addListener(MagicCarpetClient::registerKeys);
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
-				ClientPlayNetworking.send(new CarpetCrashPayload((float) speed));
+				ClientPacketDistributor.sendToServer(new CarpetCrashPayload((float) speed));
 			}
 		};
 
-		ItemTooltipCallback.EVENT.register(MagicCarpetClient::colorTooltip);
-		ClientTickEvents.START_CLIENT_TICK.register(MagicCarpetClient::feedInput);
-		ClientTickEvents.END_CLIENT_TICK.register(MagicCarpetClient::afterTick);
+		NeoForge.EVENT_BUS.addListener(MagicCarpetClient::colorTooltip);
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> feedInput(Minecraft.getInstance()));
+		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> afterTick(Minecraft.getInstance()));
+	}
+
+	private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
+		event.registerLayerDefinition(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
+	}
+
+	/** Since 26.4, entity renderers live in a registry. */
+	private static void registerRenderer(RegisterEvent event) {
+		event.register(ClientRegistries.ENTITY_RENDERER, helper -> helper.register(MagicCarpet.id("magic_carpet"),
+				(EntityRendererProvider<MagicCarpetEntity>) MagicCarpetRenderer::new));
+	}
+
+	private static void registerKeys(RegisterKeyMappingsEvent event) {
+		KeyMapping.Category category = new KeyMapping.Category(MagicCarpet.id("magic_carpet"));
+		event.registerCategory(category);
+		// New name so the new default (V) applies even if C was already saved in your controls.
+		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
+				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_V, category);
+		event.register(callKey);
 	}
 
 	/** Replace Minecraft's "Dyed" / "Color: #B02E26" line with the color's name, e.g. "Color: Red". */
-	private static void colorTooltip(ItemStack stack, Item.TooltipContext context, TooltipFlag flag, List<Component> lines) {
-		if (!stack.is(MagicCarpet.MAGIC_CARPET_ITEM)) {
+	private static void colorTooltip(ItemTooltipEvent event) {
+		ItemStack stack = event.getItemStack();
+		List<Component> lines = event.getToolTip();
+		if (!stack.is(MagicCarpet.MAGIC_CARPET_ITEM.get())) {
 			return;
 		}
 
@@ -114,7 +133,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 
 	/** Sprint may be set to "Toggle"; descending should still only happen while the key is physically held. */
 	private static boolean isHeld(KeyMapping mapping) {
-		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(mapping);
+		InputConstants.Key key = mapping.getKey();
 		if (key.getType() == InputConstants.Type.KEYBOARD) {
 			return InputConstants.isKeyDown(key.getValue());
 		}
@@ -127,7 +146,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 
 		while (callKey.consumeClick()) {
 			if (player != null && client.getConnection() != null) {
-				ClientPlayNetworking.send(CallCarpetPayload.INSTANCE);
+				ClientPacketDistributor.sendToServer(CallCarpetPayload.INSTANCE);
 			}
 		}
 
