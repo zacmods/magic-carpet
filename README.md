@@ -1,6 +1,6 @@
 # Zac's Magic Carpet
 
-A Fabric mod for **Minecraft 26.4**: a craftable flying carpet with happy-ghast controls and elytra speed.
+The NeoForge version, for **Minecraft 26.4**: a craftable flying carpet with happy-ghast controls and elytra speed.
 
 ## Controls (while riding)
 
@@ -72,24 +72,24 @@ The carpet you use sets the color (any of the 16). You can re-dye it later by cr
 1. Create a new repository on GitHub (e.g. `zacs-magic-carpet`).
 2. **Upload files** → drag in **everything inside this folder**: `.github`, `gradle`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle`, `gradlew`, `gradlew.bat`, `LICENSE`, `README.md`. Commit.
 3. Check that the repository shows `.github`, `src/main/resources` and `src/client`. If one is missing, upload that folder again. The build stops with a message naming any missing file.
-4. **Actions** tab → wait for the green check (3–5 min) → open the run → download **zacs-magic-carpet-jar** under Artifacts.
-5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-1.0.0+26.4.jar`) straight into your instance's `mods` folder, not in a subfolder.
+4. **Actions** tab → wait for the green check (3–5 min) → open the run → download **zacs-magic-carpet-neoforge-jar** under Artifacts.
+5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-neoforge-1.0.0+26.4.jar`) straight into your instance's `mods` folder, not in a subfolder.
 
-Fabric API is required. Anyone joining your world (including through e4mc) needs the mod too.
+NeoForge is required; Fabric API is not. Anyone joining your world (including through e4mc) needs the mod too.
 
 On a dedicated server, set `allow-flight=true` in `server.properties` so players standing on a parked carpet don't get kicked for "flying".
 
 ## Minecraft versions
 
-Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). The jar name ends in the version it's for.
+Each jar works with one Minecraft version (and that version's hotfixes) and one mod loader. These are the NeoForge branches:
 
 | Minecraft | Branch | Jar name ends in |
 |---|---|---|
-| 26.4 | `main` | `+26.4.jar` |
-| 26.3 | `26.3` | `+26.3.jar` |
-| 26.2 | `26.2` | `+26.2.jar` |
-| 26.1 | `26.1` | `+26.1.jar` |
+| 26.4 | `neoforge-26.4` | `neoforge-1.0.0+26.4.jar` |
+| 26.3 | `neoforge-26.3` | `neoforge-1.0.0+26.3.jar` |
+| 26.2 | `neoforge-26.2` | `neoforge-1.0.0+26.2.jar` |
+| 26.1.2 | `neoforge-26.1` | `neoforge-1.0.0+26.1.jar` |
 
-To build an older version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
+The Fabric version is on `main`, `26.3`, `26.2` and `26.1`.
 
-When the next Minecraft version comes out, first copy `main` to a branch named after the current version (for example `26.4`), then update `main` to the new version. Players on older versions can keep using the older files on CurseForge.
+On GitHub, the **Boot test** flies the carpet in a real game after every change (`src/selftest`). None of that goes in the jar.

@@ -32,7 +32,7 @@ jobs:
           echo "---- results ----"
           grep 'SELFTEST' server.log || true
           grep -q 'SELFTEST SERVER FINISHED' server.log || { echo "Server self-test never finished"; tail -80 server.log; exit 1; }
-          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' server.log; then exit 1; fi
+          if grep -qE 'SELFTEST FAIL|Mods loaded with|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' server.log; then exit 1; fi
       - name: Install a virtual display
         run: |
           sudo apt-get update -qq
@@ -62,7 +62,7 @@ jobs:
           echo "---- results ----"
           grep 'SELFTEST' client.log || true
           grep -q 'SELFTEST CLIENT FINISHED' client.log || { echo "Client self-test never finished"; tail -100 client.log; exit 1; }
-          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' client.log; then exit 1; fi
+          if grep -qE 'SELFTEST FAIL|Mods loaded with|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' client.log; then exit 1; fi
 
   jar:
     runs-on: ubuntu-latest
