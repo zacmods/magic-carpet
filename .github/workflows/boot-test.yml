@@ -45,9 +45,15 @@ jobs:
           mkdir -p run/saves
           cp -r run/world run/saves/selftest
           printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:4\n" > run/options.txt
-          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
-          sleep 2
-          timeout -k 30 900 ./gradlew runSelftestClient --console=plain > client.log 2>&1 || true
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
+          sleep 3
+          glxinfo -B | grep -iE 'renderer|core profile version' || { echo "No OpenGL on the virtual display"; cat xvfb.log; }
+          (timeout -k 30 420 ./gradlew runSelftestClient --console=plain > client.log 2>&1; echo "CLIENT EXIT $?" >> client.log) &
+          for i in $(seq 1 220); do
+            grep -qE 'CLIENT EXIT|Failed to create backend OpenGL|Minecraft Crash Report' client.log && break
+            sleep 2
+          done
+          sleep 5
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by' client.log | head -60 || true
           echo "---- results ----"
