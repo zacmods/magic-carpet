@@ -16,8 +16,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-import net.fabricmc.fabric.api.item.v1.EnchantingContext;
-
 import com.zacmods.magiccarpet.MagicCarpet;
 import com.zacmods.magiccarpet.entity.MagicCarpetEntity;
 
@@ -42,7 +40,7 @@ public class MagicCarpetItem extends Item {
 
 		Vec3 position = midAir ? player.position().add(0.0, -0.4, 0.0) : hit.getLocation();
 
-		MagicCarpetEntity carpet = new MagicCarpetEntity(MagicCarpet.MAGIC_CARPET_ENTITY, level);
+		MagicCarpetEntity carpet = new MagicCarpetEntity(MagicCarpet.MAGIC_CARPET_ENTITY.get(), level);
 		carpet.setPos(position.x, position.y, position.z);
 		carpet.setYRot(player.getYRot());
 		carpet.setCarpetStack(stack);
@@ -108,13 +106,13 @@ public class MagicCarpetItem extends Item {
 	 * Nothing else fits a carpet.
 	 */
 	@Override
-	public boolean canBeEnchantedWith(ItemStack stack, Holder<Enchantment> enchantment, EnchantingContext context) {
-		// Mending is a treasure enchantment, so it only comes from books (as on any item).
-		if (enchantment.is(Enchantments.MENDING)) {
-			return context == EnchantingContext.ACCEPTABLE;
-		}
-
-		// Everything else the carpet supports can also be rolled at the enchanting table.
+	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
 		return isAllowed(enchantment);
+	}
+
+	/** What the enchanting table can roll. Mending is a treasure enchantment, so it only comes from books. */
+	@Override
+	public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+		return isAllowed(enchantment) && !enchantment.is(Enchantments.MENDING);
 	}
 }

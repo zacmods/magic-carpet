@@ -1,90 +1,91 @@
 name: Boot test
 
-# Starts the mod in a real dedicated server and a real client (on a virtual display) and fails if
-# either one crashes or reports a mixin or data error for this mod. A successful compile can't catch
-# those: mixins name their target methods as text, and data files are only read when the game starts.
+# Plays through the mod automatically: a real dedicated server, a real client (on a virtual display) that flies the
+# carpet with key presses, and the finished jar in an installed NeoForge server. A successful compile can't catch
+# mixins that miss their target, broken data files or features that quietly stopped working.
 
 on:
   push:
   pull_request:
   workflow_dispatch:
 
-env:
-  MOD_ID: zacs_magic_carpet
-
 jobs:
-  server:
+  selftest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Boot a dedicated server
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Server features
         run: |
           chmod +x gradlew
-          ./gradlew classes --console=plain -q
+          ./gradlew classes selftestClasses --console=plain -q
           mkdir -p run
           echo "eula=true" > run/eula.txt
-          printf 'online-mode=false\n' > run/server.properties
-          (timeout -k 30 600 ./gradlew runServer --args="--nogui" --console=plain > server.log 2>&1; echo "BOOT-TEST EXIT $?" >> server.log) &
-          for i in $(seq 1 280); do
-            grep -qE 'Done \([0-9.]+s\)|BOOT-TEST EXIT' server.log && break
-            sleep 2
-          done
-          sleep 5
-          pkill -f 'devlaunchinjector|KnotServer|runServer' || true
-          sleep 3
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          timeout -k 30 600 ./gradlew runSelftestServer --console=plain > server.log 2>&1 || true
           echo "---- errors and warnings ----"
-          grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' server.log | grep -vE 'Could not find a valid server icon|You are running in offline mode' | head -80 || true
-          echo "---- checks ----"
-          grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -60 server.log; exit 1; }
-          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' server.log; then echo "Mixin error or crash"; exit 1; fi
-          if grep -E '/(ERROR|WARN)\]' server.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s data"; exit 1; fi
-          echo "Server started cleanly with $MOD_ID"
-
-  client:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '25'
-      - uses: gradle/actions/setup-gradle@v4
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by' server.log | head -60 || true
+          echo "---- results ----"
+          grep 'SELFTEST' server.log || true
+          grep -q 'SELFTEST SERVER FINISHED' server.log || { echo "Server self-test never finished"; tail -80 server.log; exit 1; }
+          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' server.log; then exit 1; fi
       - name: Install a virtual display
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
-      - name: Boot a client to the title screen
+      - name: Fly the carpet in a real client
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
         run: |
-          chmod +x gradlew
-          ./gradlew classes --console=plain -q
-          mkdir -p run
-          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\n" > run/options.txt
-          Xvfb :99 -screen 0 1280x720x24 > xvfb.log 2>&1 &
-          sleep 2
-          (timeout -k 30 900 ./gradlew runClient --console=plain > client.log 2>&1; echo "BOOT-TEST EXIT $?" >> client.log) &
-          # Resource loading builds every entity renderer, so client mixins on renderers apply here.
-          for i in $(seq 1 400); do
-            grep -qE 'Created: .*textures/atlas|BOOT-TEST EXIT' client.log && break
+          mkdir -p run/saves
+          cp -r run/world run/saves/selftest
+          printf "onboardAccessibility:false\nnarrator:0\nsoundCategory_master:0.0\npreferredGraphicsBackend:opengl\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:4\n" > run/options.txt
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
+          sleep 3
+          glxinfo -B | grep -iE 'renderer|core profile version' || { echo "No OpenGL on the virtual display"; cat xvfb.log; }
+          (timeout -k 30 420 ./gradlew runSelftestClient --console=plain > client.log 2>&1; echo "CLIENT EXIT $?" >> client.log) &
+          for i in $(seq 1 220); do
+            grep -qE 'CLIENT EXIT|Failed to create backend OpenGL|Minecraft Crash Report' client.log && break
             sleep 2
           done
-          # Give the title screen time to finish loading (or to crash).
-          for i in $(seq 1 45); do grep -q 'BOOT-TEST EXIT' client.log && break; sleep 2; done
-          ALIVE=1; grep -q 'BOOT-TEST EXIT' client.log && ALIVE=0
-          pkill -f 'devlaunchinjector|KnotClient|runClient' || true
-          sleep 3
+          sleep 5
           echo "---- errors and warnings ----"
-          grep -E '/(ERROR|WARN)\]|Exception|Caused by|Mixin' client.log | head -80 || true
-          echo "---- checks ----"
-          grep -qE 'Created: .*textures/atlas' client.log || { echo "Client never finished loading resources"; tail -80 client.log; exit 1; }
-          if grep -qE 'InvalidInjectionException|InvalidMixinException|MixinApplyError|MixinTransformerError|Mixin apply.*failed|Minecraft Crash Report' client.log; then echo "Mixin error or crash"; exit 1; fi
-          [ "$ALIVE" = 1 ] || { echo "Client exited on its own"; tail -80 client.log; exit 1; }
-          if grep -E '/(ERROR|WARN)\]' client.log | grep -F "$MOD_ID" | grep -qiE "fail|couldn|error|invalid|unknown|missing"; then echo "The game reported a problem with ${MOD_ID}'s assets"; exit 1; fi
-          echo "Client loaded cleanly with $MOD_ID"
+          grep -E '/(ERROR|WARN)\]|Exception|Caused by' client.log | head -60 || true
+          echo "---- results ----"
+          grep 'SELFTEST' client.log || true
+          grep -q 'SELFTEST CLIENT FINISHED' client.log || { echo "Client self-test never finished"; tail -100 client.log; exit 1; }
+          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' client.log; then exit 1; fi
+
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Run the finished jar in an installed NeoForge server
+        run: |
+          chmod +x gradlew
+          ./gradlew build --console=plain -q
+          JAR=$(ls build/libs/*.jar | grep -v sources)
+          echo "---- $JAR ----"
+          unzip -l "$JAR"
+          unzip -p "$JAR" META-INF/neoforge.mods.toml
+          NEO=$(sed -n 's/^neo_version=//p' gradle.properties)
+          mkdir server && cd server
+          curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
+          java -jar installer.jar --installServer > install.log 2>&1 || { tail -40 install.log; exit 1; }
+          mkdir -p mods && cp "../$JAR" mods/
+          echo "eula=true" > eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > server.properties
+          (sleep 5; for i in $(seq 1 150); do grep -qE 'Done \([0-9.]+s\)' server.log 2>/dev/null && break; sleep 2; done; echo stop) | timeout -k 30 400 bash run.sh --nogui > server.log 2>&1 || true
+          grep -E '/(ERROR|WARN)\]|Exception|Magic Carpet|Done \(' server.log | head -40 || true
+          grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
+          grep -q 'Magic Carpet ready' server.log || { echo "The mod didn't load"; exit 1; }
