@@ -32,15 +32,18 @@ jobs:
           echo "---- results ----"
           grep 'SELFTEST' server.log || true
           grep -q 'SELFTEST SERVER FINISHED' server.log || { echo "Server self-test never finished"; tail -80 server.log; exit 1; }
-          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' server.log; then exit 1; fi
+          if grep -qE 'SELFTEST FAIL|Mods loaded with|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' server.log; then exit 1; fi
       - name: Install a virtual display
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri mesa-vulkan-drivers > /dev/null
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libegl1 libegl-mesa0 mesa-vulkan-drivers > /dev/null
       - name: Fly the carpet in a real client
         env:
           LIBGL_ALWAYS_SOFTWARE: '1'
           DISPLAY: ':99'
+          # Since 26.3 the game opens its window through SDL, which finds no usable GLX visual on a virtual display.
+          SDL_VIDEO_FORCE_EGL: '1'
+          SDL_VIDEO_X11_FORCE_EGL: '1'
         run: |
           mkdir -p run/saves
           cp -r run/world run/saves/selftest
@@ -59,7 +62,7 @@ jobs:
           echo "---- results ----"
           grep 'SELFTEST' client.log || true
           grep -q 'SELFTEST CLIENT FINISHED' client.log || { echo "Client self-test never finished"; tail -100 client.log; exit 1; }
-          if grep -qE 'SELFTEST FAIL|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' client.log; then exit 1; fi
+          if grep -qE 'SELFTEST FAIL|Mods loaded with|MixinApplyError|InvalidInjectionException|Minecraft Crash Report' client.log; then exit 1; fi
 
   jar:
     runs-on: ubuntu-latest
