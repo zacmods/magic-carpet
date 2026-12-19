@@ -25,7 +25,7 @@ public abstract class AnvilResultMixin {
 	private void zacs_magic_carpet$onlySupportedEnchantments(CallbackInfo ci) {
 		AnvilMenu menu = (AnvilMenu) (Object) this;
 		ItemStack result = menu.getSlot(2).getItem();
-		if (result.isEmpty() || !result.is(MagicCarpet.MAGIC_CARPET_ITEM)) {
+		if (result.isEmpty() || !result.is(MagicCarpet.MAGIC_CARPET_ITEM.get())) {
 			return;
 		}
 
