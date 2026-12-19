@@ -78,7 +78,7 @@ processResources {
 		expand replacements
 	}
 
-	// NeoForge's mod list looks for the logo in the root of the jar.
+	// NeoForge's mod list looks for the icon in the root of the jar.
 	from('src/main/resources/assets/zacs_magic_carpet/icon.png') {
 		rename { 'zacs_magic_carpet.png' }
 	}
