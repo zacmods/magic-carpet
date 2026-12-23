@@ -16,22 +16,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.item.component.DyedItemColor;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 import com.zacmods.magiccarpet.MagicCarpet;
 import com.zacmods.magiccarpet.entity.MagicCarpetEntity;
 import com.zacmods.magiccarpet.net.CallCarpetPayload;
 import com.zacmods.magiccarpet.net.CarpetCrashPayload;
 
-@Mod(value = MagicCarpet.MOD_ID, dist = Dist.CLIENT)
+/** The client half of the mod. Started from {@link MagicCarpet}'s constructor, only on the client. */
 public class MagicCarpetClient {
 	private static final int SPEED_BARS = 20;
 
@@ -39,20 +35,20 @@ public class MagicCarpetClient {
 	private static MagicCarpetEntity soundCarpet;
 	private static int shiftHeldTicks;
 
-	public MagicCarpetClient(IEventBus modBus) {
-		modBus.addListener(MagicCarpetClient::registerLayers);
-		modBus.addListener(MagicCarpetClient::registerRenderer);
-		modBus.addListener(MagicCarpetClient::registerKeys);
+	public static void init(FMLJavaModLoadingContext context) {
+		EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(MagicCarpetClient::registerLayers);
+		EntityRenderersEvent.RegisterRenderers.BUS.addListener(MagicCarpetClient::registerRenderer);
+		RegisterKeyMappingsEvent.BUS.addListener(MagicCarpetClient::registerKeys);
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
-				ClientPacketDistributor.sendToServer(new CarpetCrashPayload((float) speed));
+				MagicCarpet.sendToServer(new CarpetCrashPayload((float) speed));
 			}
 		};
 
-		NeoForge.EVENT_BUS.addListener(MagicCarpetClient::colorTooltip);
-		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Pre event) -> feedInput(Minecraft.getInstance()));
-		NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post event) -> afterTick(Minecraft.getInstance()));
+		ItemTooltipEvent.BUS.addListener(MagicCarpetClient::colorTooltip);
+		TickEvent.ClientTickEvent.Pre.BUS.addListener(event -> feedInput(Minecraft.getInstance()));
+		TickEvent.ClientTickEvent.Post.BUS.addListener(event -> afterTick(Minecraft.getInstance()));
 	}
 
 	private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -64,8 +60,7 @@ public class MagicCarpetClient {
 	}
 
 	private static void registerKeys(RegisterKeyMappingsEvent event) {
-		KeyMapping.Category category = new KeyMapping.Category(MagicCarpet.id("magic_carpet"));
-		event.registerCategory(category);
+		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
 				InputConstants.Type.KEYSYM, InputConstants.KEY_V, category);
@@ -139,7 +134,7 @@ public class MagicCarpetClient {
 
 		while (callKey.consumeClick()) {
 			if (player != null && client.getConnection() != null) {
-				ClientPacketDistributor.sendToServer(CallCarpetPayload.INSTANCE);
+				MagicCarpet.sendToServer(CallCarpetPayload.INSTANCE);
 			}
 		}
 
