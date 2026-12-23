@@ -1,3 +1,5 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
 license="MIT"
 
 [[mods]]
@@ -5,24 +7,21 @@ modId="zacs_magic_carpet"
 version="${version}"
 displayName="Zac's Magic Carpet"
 authors="ZacMods"
-iconFile="zacs_magic_carpet.png"
+logoFile="zacs_magic_carpet.png"
 description='''
 A craftable flying carpet: happy-ghast controls with elytra speed. Throttle with W, coast when you let go, brake with S. Durability 1250 (about 20 minutes of flight), repaired with Phantom Membrane. Loyalty catches you if you fall and brings the carpet when you press V.
 '''
 
-[[mixins]]
-config="zacs_magic_carpet.mixins.json"
-
 [[dependencies.zacs_magic_carpet]]
-modId="neoforge"
-type="required"
-versionRange="${neo_version_range}"
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.zacs_magic_carpet]]
 modId="minecraft"
-type="required"
+mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
