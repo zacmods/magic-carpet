@@ -638,7 +638,8 @@ public class MagicCarpetEntity extends VehicleEntity {
 
 		if (distance < 2.5) {
 			this.setPos(now.x, now.y - 0.2, now.z);
-			if (target.startRiding(this, true, true)) {
+			// Before 1.21.9 there's no flag for game events: they always fire, as the newer versions ask for here.
+			if (target.startRiding(this, true)) {
 				target.resetFallDistance();
 				state = State.PILOTED;
 				playSound("item.trident.return", 1.0F, 1.2F);
