@@ -1,7 +1,7 @@
 name: Boot test
 
 # Plays through the mod automatically: a real dedicated server, a real client (on a virtual display) that flies the
-# carpet with key presses, and the finished jar in an installed NeoForge server. A successful compile can't catch
+# carpet with key presses, and the finished jar in an installed Forge server. A successful compile can't catch
 # mixins that miss their target, broken data files or features that quietly stopped working.
 
 on:
@@ -22,11 +22,11 @@ jobs:
       - name: Server features
         run: |
           chmod +x gradlew
-          ./gradlew classes selftestClasses --console=plain -q
+          ./gradlew -Pselftest classes --console=plain -q
           mkdir -p run
           echo "eula=true" > run/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
-          timeout -k 30 600 ./gradlew runSelftestServer --console=plain > server.log 2>&1 || true
+          timeout -k 30 600 ./gradlew -Pselftest runServer --console=plain > server.log 2>&1 || true
           echo "---- errors and warnings ----"
           grep -E '/(ERROR|WARN)\]|Exception|Caused by' server.log | head -60 || true
           echo "---- results ----"
@@ -51,7 +51,7 @@ jobs:
           Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset > xvfb.log 2>&1 &
           sleep 3
           glxinfo -B | grep -iE 'renderer|core profile version' || { echo "No OpenGL on the virtual display"; cat xvfb.log; }
-          (timeout -k 30 420 ./gradlew runSelftestClient --console=plain > client.log 2>&1; echo "CLIENT EXIT $?" >> client.log) &
+          (timeout -k 30 420 ./gradlew -Pselftest runClient --console=plain > client.log 2>&1; echo "CLIENT EXIT $?" >> client.log) &
           for i in $(seq 1 220); do
             grep -qE 'CLIENT EXIT|Failed to create backend OpenGL|Minecraft Crash Report' client.log && break
             sleep 2
@@ -73,17 +73,21 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v6
-      - name: Run the finished jar in an installed NeoForge server
+      - name: Run the finished jar in an installed Forge server
         run: |
           chmod +x gradlew
           ./gradlew build --console=plain -q
           JAR=$(ls build/libs/*.jar | grep -v sources)
           echo "---- $JAR ----"
           unzip -l "$JAR"
-          unzip -p "$JAR" META-INF/neoforge.mods.toml
-          NEO=$(sed -n 's/^neo_version=//p' gradle.properties)
+          unzip -p "$JAR" META-INF/mods.toml
+          unzip -p "$JAR" META-INF/MANIFEST.MF
+          # A jar built without -Pselftest must not contain the test.
+          if unzip -l "$JAR" | grep -q selftest; then echo "The self-test ended up in the release jar"; exit 1; fi
+          MC=$(sed -n 's/^minecraft_version=//p' gradle.properties)
+          FORGE=$(sed -n 's/^forge_version=//p' gradle.properties)
           mkdir server && cd server
-          curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$NEO/neoforge-$NEO-installer.jar"
+          curl -fsSL -o installer.jar "https://maven.minecraftforge.net/net/minecraftforge/forge/$MC-$FORGE/forge-$MC-$FORGE-installer.jar"
           java -jar installer.jar --installServer > install.log 2>&1 || { tail -40 install.log; exit 1; }
           mkdir -p mods && cp "../$JAR" mods/
           echo "eula=true" > eula.txt

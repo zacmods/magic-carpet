@@ -1,84 +1,85 @@
 plugins {
-	id 'java-library'
-	id 'net.neoforged.moddev' version '2.0.150'
+	id 'java'
+	id 'net.minecraftforge.gradle' version '[7.0.29,8)'
 }
 
 // Stop with a clear message if part of the project didn't upload (a jar without these won't load).
-['src/main/resources/META-INF/neoforge.mods.toml', 'src/main/resources/assets/zacs_magic_carpet/lang/en_us.json',
+['src/main/resources/META-INF/mods.toml', 'src/main/resources/assets/zacs_magic_carpet/lang/en_us.json',
  'src/client/java/com/zacmods/magiccarpet/client/MagicCarpetClient.java'].each { required ->
 	if (!file(required).exists()) {
 		throw new GradleException("Missing ${required}. Upload the whole 'src' folder again (including src/main/resources and src/client).")
 	}
 }
 
+version = project.mod_version
+group = project.mod_group
+
 base {
-	archivesName = 'zacs-magic-carpet-neoforge'
+	archivesName = 'zacs-magic-carpet-forge'
 }
 
-java {
-	toolchain.languageVersion = JavaLanguageVersion.of(25)
-}
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
 	main {
 		// Same folders as the Fabric version, so changes are easy to carry over.
 		java.srcDir 'src/client/java'
+
+		// The automatic play-through test (src/selftest) is only compiled in with -Pselftest, so it never goes in a
+		// released jar. The GitHub "Boot test" workflow turns it on.
+		if (project.hasProperty('selftest')) {
+			java.srcDir 'src/selftest/java'
+		}
 	}
-	// A test-only helper mod that plays through the carpet's features automatically. Never goes in the jar.
-	selftest
 }
 
-neoForge {
-	version = project.neo_version
-	addModdingDependenciesTo(sourceSets.selftest)
-
-	mods {
-		zacs_magic_carpet {
-			sourceSet sourceSets.main
-		}
-		zacs_magic_carpet_selftest {
-			sourceSet sourceSets.selftest
-		}
-	}
-
+minecraft {
 	runs {
-		client {
-			client()
-			loadedMods = [mods.zacs_magic_carpet]
+		configureEach {
+			workingDir = layout.projectDirectory.dir('run')
+			// In the dev environment the jar manifest isn't used, so Mixin needs the config on the command line.
+			args '--mixin.config=zacs_magic_carpet.mixins.json'
 		}
-		server {
-			server()
-			programArgument '--nogui'
-			loadedMods = [mods.zacs_magic_carpet]
+
+		register('client') {
+			// With -Pselftest, join the "selftest" world straight away so the test can fly the carpet.
+			if (project.hasProperty('selftest')) {
+				args '--quickPlaySingleplayer', 'selftest'
+			}
 		}
-		selftestServer {
-			server()
-			programArgument '--nogui'
-		}
-		selftestClient {
-			client()
-			programArguments.addAll '--quickPlaySingleplayer', 'selftest'
+
+		register('server') {
+			args '--nogui'
 		}
 	}
+}
+
+repositories {
+	minecraft.mavenizer(it)
+	maven fg.forgeMaven
+	maven fg.minecraftLibsMaven
+	mavenCentral()
 }
 
 dependencies {
-	selftestImplementation sourceSets.main.output
+	implementation minecraft.dependency("net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+	annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 
 processResources {
 	def replacements = [
 		version                : project.version,
 		minecraft_version_range: project.minecraft_version_range,
-		neo_version_range      : project.neo_version_range
+		forge_version_range    : project.forge_version_range,
+		loader_version_range   : project.loader_version_range
 	]
 	inputs.properties replacements
 
-	filesMatching('META-INF/neoforge.mods.toml') {
+	filesMatching('META-INF/mods.toml') {
 		expand replacements
 	}
 
-	// NeoForge's mod list looks for the icon in the root of the jar.
+	// Forge's mod list looks for the logo in the root of the jar.
 	from('src/main/resources/assets/zacs_magic_carpet/icon.png') {
 		rename { 'zacs_magic_carpet.png' }
 	}
@@ -89,6 +90,11 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 jar {
+	manifest {
+		// How Forge finds the mod's mixins in a real install.
+		attributes['MixinConfigs'] = 'zacs_magic_carpet.mixins.json'
+	}
+
 	from('LICENSE') {
 		rename { "${it}_zacs-magic-carpet" }
 	}
