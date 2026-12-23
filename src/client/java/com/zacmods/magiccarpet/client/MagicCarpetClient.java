@@ -45,7 +45,8 @@ public class MagicCarpetClient implements ClientModInitializer {
 		EntityModelLayerRegistry.registerModelLayer(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
 		EntityRendererRegistry.register(MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
 
-		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
+		// Before 1.21.9 a key category is just its translation key (already in the language file).
+		String category = "key.category.zacs_magic_carpet.magic_carpet";
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.zacs_magic_carpet.call_carpet",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
@@ -115,7 +116,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 	private static boolean isHeld(KeyMapping mapping) {
 		InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
 		if (key.getType() == InputConstants.Type.KEYSYM) {
-			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key.getValue());
 		}
 
 		return mapping.isDown();

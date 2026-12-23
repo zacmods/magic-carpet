@@ -21,8 +21,9 @@ jobs:
       # One jar covers several Minecraft versions, so start the game on each of them.
       matrix:
         mc:
-          - { minecraft: '1.21.10', fabric_api: '0.138.4+1.21.10' }
-          - { minecraft: '1.21.9', fabric_api: '0.134.1+1.21.9' }
+          - { minecraft: '1.21.8', fabric_api: '0.136.1+1.21.8' }
+          - { minecraft: '1.21.7', fabric_api: '0.129.0+1.21.7' }
+          - { minecraft: '1.21.6', fabric_api: '0.128.2+1.21.6' }
     env:
       MC_ARGS: -Pminecraft_version=${{ matrix.mc.minecraft }} -Pfabric_api_version=${{ matrix.mc.fabric_api }}
     steps:
@@ -63,8 +64,9 @@ jobs:
       # One jar covers several Minecraft versions, so start the game on each of them.
       matrix:
         mc:
-          - { minecraft: '1.21.10', fabric_api: '0.138.4+1.21.10' }
-          - { minecraft: '1.21.9', fabric_api: '0.134.1+1.21.9' }
+          - { minecraft: '1.21.8', fabric_api: '0.136.1+1.21.8' }
+          - { minecraft: '1.21.7', fabric_api: '0.129.0+1.21.7' }
+          - { minecraft: '1.21.6', fabric_api: '0.128.2+1.21.6' }
     env:
       MC_ARGS: -Pminecraft_version=${{ matrix.mc.minecraft }} -Pfabric_api_version=${{ matrix.mc.fabric_api }}
     steps:

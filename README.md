@@ -1,6 +1,6 @@
 # Zac's Magic Carpet
 
-A Fabric mod for **Minecraft 1.21.9 and 1.21.10**: a craftable flying carpet with happy-ghast controls and elytra speed.
+A Fabric mod for **Minecraft 1.21.6, 1.21.7 and 1.21.8**: a craftable flying carpet with happy-ghast controls and elytra speed.
 
 ## Controls (while riding)
 
@@ -73,7 +73,7 @@ The carpet you use sets the color (any of the 16). You can re-dye it later by cr
 2. **Upload files** → drag in **everything inside this folder**: `.github`, `gradle`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle`, `gradlew`, `gradlew.bat`, `LICENSE`, `README.md`. Commit.
 3. Check that the repository shows `.github`, `src/main/resources` and `src/client`. If one is missing, upload that folder again. The build stops with a message naming any missing file.
 4. **Actions** tab → wait for the green check (3–5 min) → open the run → download **zacs-magic-carpet-jar** under Artifacts.
-5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-1.0.0+1.21.10.jar`) straight into your instance's `mods` folder, not in a subfolder.
+5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-1.0.0+1.21.8.jar`) straight into your instance's `mods` folder, not in a subfolder.
 
 Fabric API is required. Anyone joining your world (including through e4mc) needs the mod too.
 
@@ -81,7 +81,7 @@ On a dedicated server, set `allow-flight=true` in `server.properties` so players
 
 ## Minecraft versions
 
-Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). This branch is for 1.21.9 and 1.21.10 (one jar works on both). The jar name ends in the version it's for.
+Each jar works with one Minecraft version (and that version's hotfixes, like 26.4.1). This branch is for 1.21.6, 1.21.7 and 1.21.8 (one jar works on all three). The jar name ends in the version it's for.
 
 | Minecraft | Branch | Jar name ends in |
 |---|---|---|
@@ -91,6 +91,7 @@ Each jar works with one Minecraft version (and that version's hotfixes, like 26.
 | 26.1 | `26.1` | `+26.1.jar` |
 | 1.21.11 | `1.21.11` | `+1.21.11.jar` |
 | 1.21.9, 1.21.10 | `1.21.10` | `+1.21.10.jar` |
+| 1.21.6, 1.21.7, 1.21.8 | `1.21.8` | `+1.21.8.jar` |
 
 To build an older version, run the build on its branch (Actions tab → pick the branch), or check it out and run `./gradlew build`.
 
