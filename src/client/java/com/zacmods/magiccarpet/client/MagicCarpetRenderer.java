@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -136,10 +136,10 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 
 		if (state.segmentAlpha == null) {
 			state.onlySegment = -1;
-			collector.order(0).submitModel(this.model, state, poseStack, RenderTypes.entityCutout(BASE_TEXTURE),
+			collector.order(0).submitModel(this.model, state, poseStack, RenderTypes.entityCutoutNoCull(BASE_TEXTURE),
 					state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
 			liftTrim(poseStack);
-			collector.order(1).submitModel(this.model, state, poseStack, RenderTypes.entityCutout(TRIM_TEXTURE),
+			collector.order(1).submitModel(this.model, state, poseStack, RenderTypes.entityCutoutNoCull(TRIM_TEXTURE),
 					state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
 			poseStack.popPose();
 		} else {
@@ -167,10 +167,10 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 
 			float alpha = state.segmentAlpha[i];
 			if (alpha >= 0.99F) {
-				collector.order(0).submitModel(this.model, strip, poseStack, RenderTypes.entityCutout(BASE_TEXTURE),
+				collector.order(0).submitModel(this.model, strip, poseStack, RenderTypes.entityCutoutNoCull(BASE_TEXTURE),
 						state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
 				liftTrim(poseStack);
-				collector.order(1).submitModel(this.model, strip, poseStack, RenderTypes.entityCutout(TRIM_TEXTURE),
+				collector.order(1).submitModel(this.model, strip, poseStack, RenderTypes.entityCutoutNoCull(TRIM_TEXTURE),
 						state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
 				poseStack.popPose();
 			} else {

@@ -24,7 +24,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.DyedItemColor;
 
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 
@@ -103,7 +103,7 @@ public class MagicCarpet implements ModInitializer {
 		Registry.register(BuiltInRegistries.ENTITY_TYPE, CARPET_ENTITY_KEY, MAGIC_CARPET_ENTITY);
 		Registry.register(BuiltInRegistries.ITEM, CARPET_ITEM_KEY, MAGIC_CARPET_ITEM);
 
-		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(output -> {
 			for (int color : COLORS) {
 				ItemStack stack = new ItemStack(MAGIC_CARPET_ITEM);
 				stack.set(DataComponents.DYED_COLOR, new DyedItemColor(color));
@@ -111,10 +111,10 @@ public class MagicCarpet implements ModInitializer {
 			}
 		});
 
-		PayloadTypeRegistry.serverboundPlay().register(CallCarpetPayload.TYPE, CallCarpetPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(CallCarpetPayload.TYPE, CallCarpetPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CallCarpetPayload.TYPE, (payload, context) -> callCarpet(context.player()));
 
-		PayloadTypeRegistry.serverboundPlay().register(CarpetCrashPayload.TYPE, CarpetCrashPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(CarpetCrashPayload.TYPE, CarpetCrashPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CarpetCrashPayload.TYPE, (payload, context) -> {
 			if (context.player().getVehicle() instanceof MagicCarpetEntity carpet) {
 				carpet.onPilotCrash(context.player(), payload.speed());
@@ -135,7 +135,7 @@ public class MagicCarpet implements ModInitializer {
 				carpet -> carpet.isOwnedBy(player) && carpet.getPassengers().isEmpty());
 
 		if (carpets.isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.none").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.none").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 
@@ -159,11 +159,11 @@ public class MagicCarpet implements ModInitializer {
 
 		if (best != null) {
 			best.startReturning(player);
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.coming").withStyle(ChatFormatting.AQUA));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.coming").withStyle(ChatFormatting.AQUA), true);
 		} else if (anyLoyal) {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.too_far").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.too_far").withStyle(ChatFormatting.GRAY), true);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.no_loyalty").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.no_loyalty").withStyle(ChatFormatting.GRAY), true);
 		}
 	}
 }

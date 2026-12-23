@@ -1,5 +1,7 @@
 package com.zacmods.magiccarpet.client;
 
+import org.lwjgl.glfw.GLFW;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
@@ -21,10 +23,10 @@ import net.minecraft.world.item.component.DyedItemColor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 
 import com.zacmods.magiccarpet.MagicCarpet;
 import com.zacmods.magiccarpet.entity.MagicCarpetEntity;
@@ -40,13 +42,13 @@ public class MagicCarpetClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
-		ModelLayerRegistry.registerModelLayer(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
+		EntityModelLayerRegistry.registerModelLayer(MagicCarpetModel.LAYER, MagicCarpetModel::createLayer);
 		EntityRendererRegistry.register(MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
 
 		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
 		// New name so the new default (V) applies even if C was already saved in your controls.
-		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYSYM, InputConstants.KEY_V, category));
+		callKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.zacs_magic_carpet.call_carpet",
+				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category));
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
@@ -111,7 +113,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 
 	/** Sprint may be set to "Toggle"; descending should still only happen while the key is physically held. */
 	private static boolean isHeld(KeyMapping mapping) {
-		InputConstants.Key key = KeyMappingHelper.getBoundKeyOf(mapping);
+		InputConstants.Key key = KeyBindingHelper.getBoundKeyOf(mapping);
 		if (key.getType() == InputConstants.Type.KEYSYM) {
 			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
 		}
@@ -144,7 +146,7 @@ public class MagicCarpetClient implements ClientModInitializer {
 		}
 
 		shiftHeldTicks = client.options.keyShift.isDown() ? shiftHeldTicks + 1 : 0;
-		player.sendOverlayMessage(hud(carpet, player));
+		player.displayClientMessage(hud(carpet, player), true);
 	}
 
 	/**
