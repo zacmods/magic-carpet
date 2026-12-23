@@ -102,17 +102,12 @@ public class MagicCarpetItem extends Item {
 	}
 
 	/**
-	 * Unbreaking, Loyalty and the four Protections from the enchanting table or books; Mending from books only.
-	 * Nothing else fits a carpet.
+	 * What the enchanting table can roll: Unbreaking, Loyalty and the four Protections. Mending is a treasure
+	 * enchantment, so it only comes from books (as on any item). Which books the anvil accepts is decided in
+	 * {@link com.zacmods.magiccarpet.mixin.AnvilMenuMixin}, since Forge has no item hook for that.
 	 */
 	@Override
-	public boolean supportsEnchantment(ItemStack stack, Holder<Enchantment> enchantment) {
-		return isAllowed(enchantment);
-	}
-
-	/** What the enchanting table can roll. Mending is a treasure enchantment, so it only comes from books. */
-	@Override
-	public boolean isPrimaryItemFor(ItemStack stack, Holder<Enchantment> enchantment) {
+	public boolean canApplyAtEnchantingTable(ItemStack stack, Holder<Enchantment> enchantment) {
 		return isAllowed(enchantment) && !enchantment.is(Enchantments.MENDING);
 	}
 }
