@@ -96,3 +96,5 @@ jobs:
           grep -E '/(ERROR|WARN)\]|Exception|Magic Carpet|Done \(' server.log | head -40 || true
           grep -qE 'Done \([0-9.]+s\)' server.log || { echo "Server never finished starting"; tail -80 server.log; exit 1; }
           grep -q 'Magic Carpet ready' server.log || { echo "The mod didn't load"; exit 1; }
+          # Forge skips a mod's recipes and textures if it can't read the mod's pack (pack.mcmeta).
+          if grep -qE 'Missing data pack mod:zacs_magic_carpet|Missing metadata in pack mod:zacs_magic_carpet' server.log; then echo "Forge couldn't load the mod's data pack"; exit 1; fi
