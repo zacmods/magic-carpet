@@ -21,7 +21,7 @@ import com.zacmods.magiccarpet.item.MagicCarpetItem;
  * the item says this itself; Forge has no hook for it, so the anvil asks here.)</li>
  * <li>On armor the four Protections exclude each other. On a magic carpet they don't.</li>
  * </ul>
- * Forge before 1.21.9 doesn't ship MixinExtras, so these are plain redirects that make the original call themselves.
+ * Forge before 1.21.10 doesn't ship MixinExtras, so these are plain redirects that make the original call themselves.
  */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
