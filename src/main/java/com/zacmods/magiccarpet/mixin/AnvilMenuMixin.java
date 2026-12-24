@@ -1,10 +1,8 @@
 package com.zacmods.magiccarpet.mixin;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Redirect;
 
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -23,19 +21,20 @@ import com.zacmods.magiccarpet.item.MagicCarpetItem;
  * the item says this itself; Forge has no hook for it, so the anvil asks here.)</li>
  * <li>On armor the four Protections exclude each other. On a magic carpet they don't.</li>
  * </ul>
+ * Forge before 1.21.9 doesn't ship MixinExtras, so these are plain redirects that make the original call themselves.
  */
 @Mixin(AnvilMenu.class)
 public abstract class AnvilMenuMixin {
-	@WrapOperation(
+	@Redirect(
 			method = "createResult",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/world/item/enchantment/Enchantment;canEnchant(Lnet/minecraft/world/item/ItemStack;)Z"
 			)
 	)
-	private boolean zacs_magic_carpet$carpetEnchantments(Enchantment enchantment, ItemStack item, Operation<Boolean> original) {
+	private boolean zacs_magic_carpet$carpetEnchantments(Enchantment enchantment, ItemStack item) {
 		if (!item.is(MagicCarpet.MAGIC_CARPET_ITEM.get())) {
-			return original.call(enchantment, item);
+			return enchantment.canEnchant(item);
 		}
 
 		Player player = ((ItemCombinerMenuAccessor) this).zacs_magic_carpet$player();
@@ -43,20 +42,20 @@ public abstract class AnvilMenuMixin {
 		return MagicCarpetItem.isAllowed(holder);
 	}
 
-	@WrapOperation(
+	@Redirect(
 			method = "createResult",
 			at = @At(
 					value = "INVOKE",
 					target = "Lnet/minecraft/world/item/enchantment/Enchantment;areCompatible(Lnet/minecraft/core/Holder;Lnet/minecraft/core/Holder;)Z"
 			)
 	)
-	private boolean zacs_magic_carpet$protectionsStack(Holder<Enchantment> first, Holder<Enchantment> second, Operation<Boolean> original) {
+	private boolean zacs_magic_carpet$protectionsStack(Holder<Enchantment> first, Holder<Enchantment> second) {
 		ItemStack left = ((AnvilMenu) (Object) this).getSlot(0).getItem();
 		if (left.is(MagicCarpet.MAGIC_CARPET_ITEM.get()) && !first.equals(second)
 				&& MagicCarpetItem.isProtection(first) && MagicCarpetItem.isProtection(second)) {
 			return true;
 		}
 
-		return original.call(first, second);
+		return Enchantment.areCompatible(first, second);
 	}
 }
