@@ -9,7 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
@@ -106,8 +106,8 @@ public class MagicCarpet {
 					.enchantable(15)
 					.rarity(Rarity.UNCOMMON)));
 
-	public static Identifier id(String path) {
-		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	public static ResourceLocation id(String path) {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
 	}
 
 	/** The two messages the client sends: pressing the call key, and crashing into something while flying. */
@@ -139,7 +139,8 @@ public class MagicCarpet {
 		var modBusGroup = context.getModBusGroup();
 		ENTITY_TYPES.register(modBusGroup);
 		ITEMS.register(modBusGroup);
-		BuildCreativeModeTabContentsEvent.BUS.addListener(MagicCarpet::addToCreativeTab);
+		// Forge for 1.21.9 has no static BUS on mod-bus events yet; getBus works on both 1.21.9 and 1.21.10.
+		BuildCreativeModeTabContentsEvent.getBus(modBusGroup).addListener(MagicCarpet::addToCreativeTab);
 
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			com.zacmods.magiccarpet.client.MagicCarpetClient.init(context);

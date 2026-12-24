@@ -55,7 +55,7 @@ public final class ServerSelfTest {
 			ServerLevel level = server.overworld();
 
 			long recipes = server.getRecipeManager().getRecipes().stream()
-					.filter(r -> r.id().identifier().getNamespace().equals(MagicCarpet.MOD_ID)).count();
+					.filter(r -> r.id().location().getNamespace().equals(MagicCarpet.MOD_ID)).count();
 			// Before 26.1 re-dyeing goes through vanilla's armor-dye recipe, so the mod has one recipe fewer.
 			check("all 16 recipes loaded (found " + recipes + ")", recipes == 16);
 			dyeing(server, level);

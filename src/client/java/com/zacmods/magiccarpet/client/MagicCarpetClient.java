@@ -38,9 +38,11 @@ public class MagicCarpetClient {
 	private static int shiftHeldTicks;
 
 	public static void init(FMLJavaModLoadingContext context) {
-		EntityRenderersEvent.RegisterLayerDefinitions.BUS.addListener(MagicCarpetClient::registerLayers);
-		EntityRenderersEvent.RegisterRenderers.BUS.addListener(MagicCarpetClient::registerRenderer);
-		RegisterKeyMappingsEvent.BUS.addListener(MagicCarpetClient::registerKeys);
+		// Mod-bus events are reached through the mod's bus group before Forge's 1.21.10 static BUS fields.
+		var modBusGroup = context.getModBusGroup();
+		EntityRenderersEvent.RegisterLayerDefinitions.getBus(modBusGroup).addListener(MagicCarpetClient::registerLayers);
+		EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(MagicCarpetClient::registerRenderer);
+		RegisterKeyMappingsEvent.getBus(modBusGroup).addListener(MagicCarpetClient::registerKeys);
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {

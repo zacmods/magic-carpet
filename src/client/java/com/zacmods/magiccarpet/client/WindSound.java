@@ -5,7 +5,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.AbstractSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 
 import com.zacmods.magiccarpet.entity.CarpetPhysics;
@@ -17,7 +17,7 @@ public class WindSound extends AbstractSoundInstance implements TickableSoundIns
 	private boolean stopped;
 
 	public WindSound(MagicCarpetEntity carpet) {
-		super(Identifier.withDefaultNamespace("item.elytra.flying"), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
+		super(ResourceLocation.withDefaultNamespace("item.elytra.flying"), SoundSource.PLAYERS, SoundInstance.createUnseededRandom());
 		this.carpet = carpet;
 		this.looping = true;
 		this.delay = 0;

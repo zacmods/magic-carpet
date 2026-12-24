@@ -1,6 +1,6 @@
 # Zac's Magic Carpet
 
-The Forge version, for **Minecraft 1.21.11**: a craftable flying carpet with happy-ghast controls and elytra speed.
+The Forge version, for **Minecraft 1.21.9 and 1.21.10**: a craftable flying carpet with happy-ghast controls and elytra speed.
 
 ## Controls (while riding)
 
@@ -73,7 +73,7 @@ The carpet you use sets the color (any of the 16). You can re-dye it later by cr
 2. **Upload files** → drag in **everything inside this folder**: `.github`, `gradle`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle`, `gradlew`, `gradlew.bat`, `LICENSE`, `README.md`. Commit.
 3. Check that the repository shows `.github`, `src/main/resources` and `src/client`. If one is missing, upload that folder again. The build stops with a message naming any missing file.
 4. **Actions** tab → wait for the green check (3–5 min) → open the run → download **zacs-magic-carpet-forge-jar** under Artifacts.
-5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-forge-1.0.0+1.21.11.jar`) straight into your instance's `mods` folder, not in a subfolder.
+5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-forge-1.0.0+1.21.10.jar`) straight into your instance's `mods` folder, not in a subfolder. The same jar works on 1.21.9 and 1.21.10.
 
 Forge 64 or newer is required; Fabric API is not. Anyone joining your world (including through e4mc) needs the mod too.
 
