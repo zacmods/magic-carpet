@@ -7,6 +7,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.client.Options;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -24,7 +26,6 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
@@ -48,7 +49,7 @@ public class MagicCarpetClient {
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
-				ClientPacketDistributor.sendToServer(new CarpetCrashPayload((float) speed));
+				sendToServer(new CarpetCrashPayload((float) speed));
 			}
 		};
 
@@ -136,12 +137,20 @@ public class MagicCarpetClient {
 		return mapping.isDown();
 	}
 
+	/**
+	 * NeoForge for 1.21.6 has no ClientPacketDistributor (it arrived in 1.21.7), so the payload goes out as the vanilla
+	 * packet, which is what ClientPacketDistributor does anyway. This works on 1.21.6, 1.21.7 and 1.21.8.
+	 */
+	private static void sendToServer(CustomPacketPayload payload) {
+		Minecraft.getInstance().getConnection().send(new ServerboundCustomPayloadPacket(payload));
+	}
+
 	private static void afterTick(Minecraft client) {
 		LocalPlayer player = client.player;
 
 		while (callKey.consumeClick()) {
 			if (player != null && client.getConnection() != null) {
-				ClientPacketDistributor.sendToServer(CallCarpetPayload.INSTANCE);
+				sendToServer(CallCarpetPayload.INSTANCE);
 			}
 		}
 
