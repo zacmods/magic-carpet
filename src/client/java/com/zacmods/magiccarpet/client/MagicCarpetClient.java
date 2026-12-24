@@ -66,8 +66,8 @@ public class MagicCarpetClient {
 	}
 
 	private static void registerKeys(RegisterKeyMappingsEvent event) {
-		KeyMapping.Category category = new KeyMapping.Category(MagicCarpet.id("magic_carpet"));
-		event.registerCategory(category);
+		// Before 1.21.9 a key category is just its translation key (already in the language file).
+		String category = "key.category.zacs_magic_carpet.magic_carpet";
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category);
@@ -130,7 +130,7 @@ public class MagicCarpetClient {
 	private static boolean isHeld(KeyMapping mapping) {
 		InputConstants.Key key = mapping.getKey();
 		if (key.getType() == InputConstants.Type.KEYSYM) {
-			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key.getValue());
 		}
 
 		return mapping.isDown();

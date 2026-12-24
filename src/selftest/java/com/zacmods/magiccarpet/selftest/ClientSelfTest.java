@@ -115,7 +115,7 @@ public class ClientSelfTest {
 		carpet.setOwner(player.getUUID());
 		level.addFreshEntity(carpet);
 		serverCarpet = carpet;
-		player.startRiding(carpet, true, true);
+		player.startRiding(carpet, true);
 	}
 
 	private static void tooltipAndCreativeTab(Minecraft mc, LocalPlayer player) {
