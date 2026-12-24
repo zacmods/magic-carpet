@@ -16,7 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -860,7 +860,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 	}
 
 	static SoundEvent sound(String id) {
-		return SoundEvent.createVariableRangeEvent(Identifier.withDefaultNamespace(id));
+		return SoundEvent.createVariableRangeEvent(ResourceLocation.withDefaultNamespace(id));
 	}
 
 	private static float wrapDegrees(float degrees) {
