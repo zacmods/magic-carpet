@@ -1,5 +1,7 @@
 package com.zacmods.magiccarpet.selftest;
 
+import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -8,7 +10,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.DyedItemColor;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -49,7 +56,9 @@ public final class ServerSelfTest {
 
 			long recipes = server.getRecipeManager().getRecipes().stream()
 					.filter(r -> r.id().identifier().getNamespace().equals(MagicCarpet.MOD_ID)).count();
-			check("all 17 recipes loaded (found " + recipes + ")", recipes == 17);
+			// Before 26.1 re-dyeing goes through vanilla's armor-dye recipe, so the mod has one recipe fewer.
+			check("all 16 recipes loaded (found " + recipes + ")", recipes == 16);
+			dyeing(server, level);
 
 			enchantingRules(level);
 			entity(level);
@@ -68,6 +77,16 @@ public final class ServerSelfTest {
 
 	static ItemStack carpet() {
 		return new ItemStack(MagicCarpet.MAGIC_CARPET_ITEM.get());
+	}
+
+	private static void dyeing(MinecraftServer server, ServerLevel level) {
+		check("the carpet is dyeable", carpet().is(ItemTags.DYEABLE));
+		CraftingInput input = CraftingInput.of(2, 1, List.of(carpet(), new ItemStack(Items.BLUE_DYE)));
+		ItemStack dyed = server.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level)
+				.map(recipe -> recipe.value().assemble(input, level.registryAccess())).orElse(ItemStack.EMPTY);
+		int color = DyedItemColor.getOrDefault(dyed, MagicCarpet.DEFAULT_COLOR) & 0xFFFFFF;
+		check("blue dye makes a blue carpet (got " + Integer.toHexString(color) + ")",
+				dyed.is(MagicCarpet.MAGIC_CARPET_ITEM.get()) && color == 0x3C44AA);
 	}
 
 	private static void enchantingRules(ServerLevel level) {

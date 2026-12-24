@@ -307,7 +307,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 	// Riding
 	// ------------------------------------------------------------------
 
-	// Before 26.3, InterpolationHandler is a concrete class that each entity owns (as boats do).
+	// On 1.21.11 (as before 26.3), InterpolationHandler is a concrete class that each entity owns (as boats do).
 	private final InterpolationHandler interpolation = new InterpolationHandler(this, 3);
 
 	@Override
@@ -338,7 +338,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 	}
 
 	@Override
-	public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
+	public InteractionResult interact(Player player, InteractionHand hand) {
 		if (player.isShiftKeyDown()) {
 			// Sneak + use picks the carpet up (but not out from under you while it's parked in the air).
 			if (!this.getPassengers().isEmpty() || (isStandingOn(player) && !isNearGround())) {
@@ -643,7 +643,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 				state = State.PILOTED;
 				playSound("item.trident.return", 1.0F, 1.2F);
 				if (target instanceof ServerPlayer serverPlayer) {
-					serverPlayer.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.caught").withStyle(ChatFormatting.AQUA));
+					serverPlayer.displayClientMessage(Component.translatable("message.zacs_magic_carpet.caught").withStyle(ChatFormatting.AQUA), true);
 				}
 			} else {
 				state = State.DRIFTING;
@@ -804,7 +804,7 @@ public class MagicCarpetEntity extends VehicleEntity {
 			playSound("entity.item.break", 0.8F, 0.6F);
 			for (Entity passenger : this.getPassengers()) {
 				if (passenger instanceof ServerPlayer serverPlayer) {
-					serverPlayer.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.frayed").withStyle(ChatFormatting.RED));
+					serverPlayer.displayClientMessage(Component.translatable("message.zacs_magic_carpet.frayed").withStyle(ChatFormatting.RED), true);
 				}
 			}
 		}

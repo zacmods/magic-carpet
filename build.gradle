@@ -18,7 +18,7 @@ base {
 	archivesName = 'zacs-magic-carpet-forge'
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 sourceSets {
 	main {
@@ -34,6 +34,9 @@ sourceSets {
 }
 
 minecraft {
+	// Obfuscated Minecraft (before 26.1): compile against Mojang's official names, as Forge's own template does.
+	mappings channel: 'official', version: project.minecraft_version
+
 	runs {
 		configureEach {
 			workingDir = layout.projectDirectory.dir('run')

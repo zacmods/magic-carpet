@@ -1,6 +1,6 @@
 # Zac's Magic Carpet
 
-The Forge version, for **Minecraft 26.1.2**: a craftable flying carpet with happy-ghast controls and elytra speed.
+The Forge version, for **Minecraft 1.21.11**: a craftable flying carpet with happy-ghast controls and elytra speed.
 
 ## Controls (while riding)
 
@@ -73,7 +73,7 @@ The carpet you use sets the color (any of the 16). You can re-dye it later by cr
 2. **Upload files** → drag in **everything inside this folder**: `.github`, `gradle`, `src`, `build.gradle`, `gradle.properties`, `settings.gradle`, `gradlew`, `gradlew.bat`, `LICENSE`, `README.md`. Commit.
 3. Check that the repository shows `.github`, `src/main/resources` and `src/client`. If one is missing, upload that folder again. The build stops with a message naming any missing file.
 4. **Actions** tab → wait for the green check (3–5 min) → open the run → download **zacs-magic-carpet-forge-jar** under Artifacts.
-5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-forge-1.0.0+26.1.jar`) straight into your instance's `mods` folder, not in a subfolder.
+5. **Unzip** the download. Put the **`.jar` inside it** (`zacs-magic-carpet-forge-1.0.0+1.21.11.jar`) straight into your instance's `mods` folder, not in a subfolder.
 
 Forge 64 or newer is required; Fabric API is not. Anyone joining your world (including through e4mc) needs the mod too.
 
@@ -89,7 +89,10 @@ Each jar works with one Minecraft version (and that version's hotfixes) and one 
 | 26.3 | `forge-26.3` | `forge-1.0.0+26.3.jar` | 66.1.13 |
 | 26.2 | `forge-26.2` | `forge-1.0.0+26.2.jar` | 65.1.10 |
 | 26.1.2 | `forge-26.1` | `forge-1.0.0+26.1.jar` | 64.1.8 |
+| 1.21.11 | `forge-1.21.11` | `forge-1.0.0+1.21.11.jar` | 61.2.6 |
+| 1.21.9, 1.21.10 | `forge-1.21.10` | `forge-1.0.0+1.21.10.jar` | 59.0.5, 60.1.18 |
+| 1.21.6, 1.21.7, 1.21.8 | `forge-1.21.8` | `forge-1.0.0+1.21.8.jar` | 56.0.9, 57.0.3, 58.1.26 |
 
-The Fabric version is on `main`, `26.3`, `26.2` and `26.1`, and the NeoForge version on `neoforge-26.4` to `neoforge-26.1`.
+The Fabric version is on `main`, `26.3`, `26.2`, `26.1`, `1.21.11`, `1.21.10` and `1.21.8`, and the NeoForge version on `neoforge-26.4` to `neoforge-26.1` and `neoforge-1.21.11`, `neoforge-1.21.10` and `neoforge-1.21.8`.
 
 On GitHub, the **Boot test** flies the carpet in a real game after every change (`src/selftest`, compiled in only with `./gradlew -Pselftest`). None of that goes in the jar.
