@@ -1,5 +1,7 @@
 package com.zacmods.magiccarpet.client;
 
+import org.lwjgl.glfw.GLFW;
+
 import com.mojang.blaze3d.platform.InputConstants;
 
 import net.minecraft.ChatFormatting;
@@ -68,7 +70,7 @@ public class MagicCarpetClient {
 		event.registerCategory(category);
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYSYM, InputConstants.KEY_V, category);
+				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category);
 		event.register(callKey);
 	}
 
@@ -159,7 +161,7 @@ public class MagicCarpetClient {
 		}
 
 		shiftHeldTicks = client.options.keyShift.isDown() ? shiftHeldTicks + 1 : 0;
-		player.sendOverlayMessage(hud(carpet, player));
+		player.displayClientMessage(hud(carpet, player), true);
 	}
 
 	/**

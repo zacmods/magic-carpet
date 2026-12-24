@@ -154,7 +154,7 @@ public class MagicCarpet {
 				carpet -> carpet.isOwnedBy(player) && carpet.getPassengers().isEmpty());
 
 		if (carpets.isEmpty()) {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.none").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.none").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 
@@ -178,11 +178,11 @@ public class MagicCarpet {
 
 		if (best != null) {
 			best.startReturning(player);
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.coming").withStyle(ChatFormatting.AQUA));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.coming").withStyle(ChatFormatting.AQUA), true);
 		} else if (anyLoyal) {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.too_far").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.too_far").withStyle(ChatFormatting.GRAY), true);
 		} else {
-			player.sendOverlayMessage(Component.translatable("message.zacs_magic_carpet.call.no_loyalty").withStyle(ChatFormatting.GRAY));
+			player.displayClientMessage(Component.translatable("message.zacs_magic_carpet.call.no_loyalty").withStyle(ChatFormatting.GRAY), true);
 		}
 	}
 }
