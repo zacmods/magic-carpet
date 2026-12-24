@@ -139,7 +139,7 @@ public class MagicCarpet {
 		var modBusGroup = context.getModBusGroup();
 		ENTITY_TYPES.register(modBusGroup);
 		ITEMS.register(modBusGroup);
-		// Forge for 1.21.9 has no static BUS on mod-bus events yet; getBus works on both 1.21.9 and 1.21.10.
+		// Before Forge for 1.21.10, mod-bus events are reached through the mod's bus group.
 		BuildCreativeModeTabContentsEvent.getBus(modBusGroup).addListener(MagicCarpet::addToCreativeTab);
 
 		if (FMLEnvironment.dist == Dist.CLIENT) {

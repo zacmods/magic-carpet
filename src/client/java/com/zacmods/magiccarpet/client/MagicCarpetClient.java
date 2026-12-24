@@ -38,7 +38,7 @@ public class MagicCarpetClient {
 	private static int shiftHeldTicks;
 
 	public static void init(FMLJavaModLoadingContext context) {
-		// Mod-bus events are reached through the mod's bus group before Forge's 1.21.10 static BUS fields.
+		// Mod-bus events are reached through the mod's bus group before Forge for 1.21.10.
 		var modBusGroup = context.getModBusGroup();
 		EntityRenderersEvent.RegisterLayerDefinitions.getBus(modBusGroup).addListener(MagicCarpetClient::registerLayers);
 		EntityRenderersEvent.RegisterRenderers.getBus(modBusGroup).addListener(MagicCarpetClient::registerRenderer);
@@ -64,7 +64,8 @@ public class MagicCarpetClient {
 	}
 
 	private static void registerKeys(RegisterKeyMappingsEvent event) {
-		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
+		// Before 1.21.9 a key category is just its translation key (already in the language file).
+		String category = "key.category.zacs_magic_carpet.magic_carpet";
 		// New name so the new default (V) applies even if C was already saved in your controls.
 		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
 				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category);
@@ -127,7 +128,7 @@ public class MagicCarpetClient {
 	private static boolean isHeld(KeyMapping mapping) {
 		InputConstants.Key key = mapping.getKey();
 		if (key.getType() == InputConstants.Type.KEYSYM) {
-			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), key.getValue());
+			return InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), key.getValue());
 		}
 
 		return mapping.isDown();

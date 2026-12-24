@@ -18,8 +18,9 @@ jobs:
       # One jar covers several Minecraft versions, so test on each of them.
       matrix:
         mc:
-          - { minecraft: '1.21.10', forge: '60.1.18' }
-          - { minecraft: '1.21.9', forge: '59.0.5' }
+          - { minecraft: '1.21.8', forge: '58.1.26' }
+          - { minecraft: '1.21.7', forge: '57.0.3' }
+          - { minecraft: '1.21.6', forge: '56.0.9' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -80,8 +81,9 @@ jobs:
       # One jar covers several Minecraft versions, so test on each of them.
       matrix:
         mc:
-          - { minecraft: '1.21.10', forge: '60.1.18' }
-          - { minecraft: '1.21.9', forge: '59.0.5' }
+          - { minecraft: '1.21.8', forge: '58.1.26' }
+          - { minecraft: '1.21.7', forge: '57.0.3' }
+          - { minecraft: '1.21.6', forge: '56.0.9' }
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5

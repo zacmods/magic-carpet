@@ -1,14 +1,14 @@
 package com.zacmods.magiccarpet.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -116,7 +116,7 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 	}
 
 	@Override
-	public void submit(MagicCarpetRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+	public void render(MagicCarpetRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
 		poseStack.pushPose();
 		poseStack.translate(0.0F, 0.125F, 0.0F);
 		poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - state.yRot));
@@ -127,7 +127,6 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 		}
 
 		poseStack.scale(-1.0F, -1.0F, 1.0F);
-		this.model.setupAnim(state);
 
 		int color = 0xFF000000 | (state.color & 0xFFFFFF);
 		if (state.frayed) {
@@ -136,22 +135,30 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 
 		if (state.segmentAlpha == null) {
 			state.onlySegment = -1;
-			collector.order(0).submitModel(this.model, state, poseStack, RenderType.entityCutoutNoCull(BASE_TEXTURE),
-					state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
+			draw(state, poseStack, buffers, RenderType.entityCutoutNoCull(BASE_TEXTURE), light, color);
 			liftTrim(poseStack);
-			collector.order(1).submitModel(this.model, state, poseStack, RenderType.entityCutoutNoCull(TRIM_TEXTURE),
-					state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
+			draw(state, poseStack, buffers, RenderType.entityCutoutNoCull(TRIM_TEXTURE), light, 0xFFFFFFFF);
 			poseStack.popPose();
 		} else {
-			submitStripByStrip(state, poseStack, collector, color);
+			renderStripByStrip(state, poseStack, buffers, light, color);
 		}
 
 		poseStack.popPose();
-		super.submit(state, poseStack, collector, camera);
+		super.render(state, poseStack, buffers, light);
+	}
+
+	/**
+	 * Before 1.21.9 models are drawn straight away (not queued), so the pose for each pass is set up right before it.
+	 * The glowing outline is added by the buffer source itself.
+	 */
+	private void draw(MagicCarpetRenderState state, PoseStack poseStack, MultiBufferSource buffers, RenderType type, int light, int color) {
+		this.model.setupAnim(state);
+		VertexConsumer consumer = buffers.getBuffer(type);
+		this.model.renderToBuffer(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, color);
 	}
 
 	/** Draws each strip on its own, so the ones under your gaze can be see-through. */
-	private void submitStripByStrip(MagicCarpetRenderState state, PoseStack poseStack, SubmitNodeCollector collector, int color) {
+	private void renderStripByStrip(MagicCarpetRenderState state, PoseStack poseStack, MultiBufferSource buffers, int light, int color) {
 		if (state.segmentViews == null) {
 			state.segmentViews = new MagicCarpetRenderState[MagicCarpetModel.SEGMENTS];
 			for (int i = 0; i < MagicCarpetModel.SEGMENTS; i++) {
@@ -167,19 +174,15 @@ public class MagicCarpetRenderer extends EntityRenderer<MagicCarpetEntity, Magic
 
 			float alpha = state.segmentAlpha[i];
 			if (alpha >= 0.99F) {
-				collector.order(0).submitModel(this.model, strip, poseStack, RenderType.entityCutoutNoCull(BASE_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor, null);
+				draw(strip, poseStack, buffers, RenderType.entityCutoutNoCull(BASE_TEXTURE), light, color);
 				liftTrim(poseStack);
-				collector.order(1).submitModel(this.model, strip, poseStack, RenderType.entityCutoutNoCull(TRIM_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF, null, state.outlineColor, null);
+				draw(strip, poseStack, buffers, RenderType.entityCutoutNoCull(TRIM_TEXTURE), light, 0xFFFFFFFF);
 				poseStack.popPose();
 			} else {
 				int alphaBits = Math.round(alpha * 255.0F) << 24;
-				collector.order(0).submitModel(this.model, strip, poseStack, RenderType.entityTranslucent(BASE_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | (color & 0xFFFFFF), null, state.outlineColor, null);
+				draw(strip, poseStack, buffers, RenderType.entityTranslucent(BASE_TEXTURE), light, alphaBits | (color & 0xFFFFFF));
 				liftTrim(poseStack);
-				collector.order(1).submitModel(this.model, strip, poseStack, RenderType.entityTranslucent(TRIM_TEXTURE),
-						state.lightCoords, OverlayTexture.NO_OVERLAY, alphaBits | 0xFFFFFF, null, state.outlineColor, null);
+				draw(strip, poseStack, buffers, RenderType.entityTranslucent(TRIM_TEXTURE), light, alphaBits | 0xFFFFFF);
 				poseStack.popPose();
 			}
 		}
