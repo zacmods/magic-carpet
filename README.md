@@ -15,7 +15,7 @@ A Fabric mod for **Minecraft 1.21.9 and 1.21.10**: a craftable flying carpet wit
 | **Space + Ctrl together** | Hold your current height exactly |
 | **A / D** | Slide sideways (only when going slowly, handy for building) |
 | **Shift** | Get off. On or near the ground it's instant; **in the air you must hold it for 1 second**, and the carpet glides to a stop while you hold it |
-| **V** | Call your carpet (needs Loyalty) |
+| **R** | Call your carpet (needs Loyalty) |
 
 While Space or Ctrl is held, they take over your height: the carpet flies level wherever you look, so you can look down at the ground without diving. Let go and it follows your look up and down again.
 
@@ -51,7 +51,7 @@ In first person, the part of the carpet you're looking through fades, so you can
 - **Mending**: book on an anvil. Like tools, it mends while the carpet is held in your hand or offhand.
 - **Loyalty**: enchanting table or book on an anvil. The carpet:
   - **Catches you** if you slip off a parked carpet or fall off. Loyalty I catches falls of up to 20 blocks, II up to 40, and III any height.
-  - **Comes when called** (V key) from 32 / 64 / 96 blocks. It has to be in a loaded part of the world.
+  - **Comes when called** (R key) from 32 / 64 / 96 blocks. It has to be in a loaded part of the world.
 
 Nothing else goes on a carpet. Even a creative-mode anvil won't add other enchantments, and a carpet that already has some (from before this version) loses them the next time it's placed down.
 
