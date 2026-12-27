@@ -89,7 +89,7 @@ public class ClientSelfTest {
 					&& Math.abs(player.getY() - serverCarpet.getY()) < 1.0);
 		} else if (t == 300) {
 			for (KeyMapping key : mc.options.keyMappings) {
-				if (key.getName().equals("key.zacs_magic_carpet.call_carpet")) {
+				if (key.getName().equals("key.zacs_magic_carpet.call")) {
 					KeyMapping.click(key.getKey());
 				}
 			}
