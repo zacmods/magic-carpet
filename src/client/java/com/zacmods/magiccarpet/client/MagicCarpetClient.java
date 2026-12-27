@@ -65,9 +65,10 @@ public class MagicCarpetClient {
 
 	private static void registerKeys(RegisterKeyMappingsEvent event) {
 		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
-		// New name so the new default (V) applies even if C was already saved in your controls.
-		callKey = new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, category);
+		// New name so the new default (R) applies even if V was already saved in your controls.
+		// V is Chocolate Box's Crawl key, and C is vanilla's Save Toolbar.
+		callKey = new KeyMapping("key.zacs_magic_carpet.call",
+				InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, category);
 		event.register(callKey);
 	}
 
