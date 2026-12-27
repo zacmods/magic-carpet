@@ -12,5 +12,5 @@
   "message.zacs_magic_carpet.call.coming": "Your carpet is on its way!",
   "tooltip.zacs_magic_carpet.color": "Color: %s",
   "tooltip.zacs_magic_carpet.color_mixed": "Color: Mixed (close to %s)",
-  "key.zacs_magic_carpet.call_carpet": "Call Carpet (needs Loyalty)"
+  "key.zacs_magic_carpet.call": "Call Carpet (needs Loyalty)"
 }
