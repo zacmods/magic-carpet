@@ -47,9 +47,10 @@ public class MagicCarpetClient implements ClientModInitializer {
 		EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MagicCarpet.MAGIC_CARPET_ENTITY, MagicCarpetRenderer::new);
 
 		KeyMapping.Category category = KeyMapping.Category.register(MagicCarpet.id("magic_carpet"));
-		// New name so the new default (V) applies even if C was already saved in your controls.
-		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zacs_magic_carpet.call_carpet",
-				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_V, category));
+		// New name so the new default (R) applies even if V was already saved in your controls.
+		// V is Chocolate Box's Crawl key, and C is vanilla's Save Toolbar.
+		callKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.zacs_magic_carpet.call",
+				InputConstants.Type.KEYBOARD, SDLScancode.SDL_SCANCODE_R, category));
 
 		MagicCarpetEntity.crashReporter = speed -> {
 			if (Minecraft.getInstance().getConnection() != null) {
